@@ -4,6 +4,8 @@ The mod is loaded in the context of the processes that the mod targets. For exam
 
 In addition to the C++ code itself, the mod must provide information such as the mod id and name. Optionally, the mod may include a readme with information and settings to configure the mod.
 
+To submit a mod to the official collection of Windhawk mods, refer to the readme in the [windhawk-mods](https://github.com/ramensoftware/windhawk-mods) repository.
+
 ## Mod metadata
 
 Each mod starts with a metadata block which contains information such as the mod id and name. The general format is:
