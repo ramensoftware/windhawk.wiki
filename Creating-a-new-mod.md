@@ -53,7 +53,7 @@ The mod name. Can be localized (see below).
 ### @description
 
 ```
-// @name The mod description
+// @description The mod description
 ```
 
 A short description of the mod. Can be localized (see below).
