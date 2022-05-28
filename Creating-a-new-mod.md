@@ -514,3 +514,7 @@ Closes a file search handle opened by `Wh_FindFirstSymbol`.
 
 * `symSearch`: The search handle. If symSearch is `NULL`, the function does
 nothing.
+
+## The compiler
+
+At the time of writing, Windhawk uses Clang 13 and compiles the mods in C++17 mode. The full command line parameters can be seen in editing mode by clicking Ctrl+P and selecting `compile_flags.txt`.
