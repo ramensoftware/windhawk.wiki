@@ -249,6 +249,8 @@ Settings example:
 
 There are several callback functions that the mod can implement. Those callback functions are called by the Windhawk engine when specific events occur.
 
+See also: [[Mod lifetime|Mod-lifetime]].
+
 ### `Wh_ModInit`
 
 ```
