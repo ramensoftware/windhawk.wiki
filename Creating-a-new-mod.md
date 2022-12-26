@@ -444,8 +444,9 @@ Frees a string returned by `Wh_GetStringSetting`.
 BOOL Wh_SetFunctionHook(void* targetFunction, void* hookFunction, void** originalFunction);
 ```
 
-Registers a hook for the specified target function. Can only be called
-from `Wh_ModInit`.
+Registers a hook for the specified target function. Can't be called
+after `Wh_ModBeforeUninit` returns. Registered hook operations can be
+applied with `Wh_ApplyHookOperations`.
 
 * `targetFunction`: A pointer to the target function, which will be
 overridden by the detour function.
@@ -456,12 +457,44 @@ used to call the original target function.
 
 **Returns**: A boolean value indicating whether the function succeeded.
 
+### `Wh_RemoveFunctionHook`
+
+```
+BOOL Wh_RemoveFunctionHook(void* targetFunction);
+```
+
+Registers a hook to be removed for the specified target function.
+Can't be called before `Wh_ModInit` returns or after `Wh_ModBeforeUninit`
+returns. Registered hook operations can be applied with
+`Wh_ApplyHookOperations`.
+
+* `targetFunction`: A pointer to the target function, for which the hook
+will be removed.
+
+**Returns**: A boolean value indicating whether the function succeeded.
+
+### `Wh_ApplyHookOperations`
+
+```
+BOOL Wh_ApplyHookOperations();
+```
+
+Applies hook operations registered by `Wh_SetFunctionHook` and
+`Wh_RemoveFunctionHook`. Called automatically by Windhawk after `Wh_ModInit`.
+Can't be called before `Wh_ModInit` returns or after `Wh_ModBeforeUninit`
+returns. Note: This function is very slow, avoid using it if possible.
+Ideally, all hooks should be set in `Wh_ModInit` and this function should
+never be used.
+
+**Returns**: A boolean value indicating whether the function succeeded.
+
 ### `Wh_FindFirstSymbol`
 
 ```
 typedef struct tagWH_FIND_SYMBOL {
-    PCWSTR symbol;
     void* address;
+    PCWSTR symbol;
+    PCWSTR symbolDecorated;
 } WH_FIND_SYMBOL;
 
 HANDLE Wh_FindFirstSymbol(HMODULE hModule, PCWSTR symbolServer, WH_FIND_SYMBOL* findData);
