@@ -550,4 +550,4 @@ nothing.
 
 ## Compilation
 
-At the time of writing, Windhawk uses Clang 13 and compiles the mods in C++17 mode. The full command line parameters can be seen in editing mode by clicking Ctrl+P and selecting `compile_flags.txt`.
+As of version 1.0, Windhawk uses Clang 15 ([mingw-w64 toolchain](https://github.com/mstorsjo/llvm-mingw)) and compiles the mods in C++20 mode. The full command line parameters can be seen in editing mode by clicking Ctrl+P and selecting `compile_flags.txt`.
