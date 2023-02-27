@@ -550,6 +550,35 @@ Closes a file search handle opened by `Wh_FindFirstSymbol`.
 * `symSearch`: The search handle. If symSearch is `NULL`, the function does
 nothing.
 
+### `Wh_Disasm`
+
+```
+typedef struct tagWH_DISASM_RESULT {
+    // The length of the decoded instruction.
+    size_t length;
+    // The textual, human-readable representation of the instruction.
+    char text[96];
+} WH_DISASM_RESULT;
+
+BOOL Wh_Disasm(void* address, WH_DISASM_RESULT* result);
+```
+
+Disassembles an instruction and formats it to human-readable text.
+
+**Returns**: A boolean value indicating whether the function succeeded.
+
+## Constants
+
+There are several defined constants that can be used in the code.
+
+### `WH_MOD_ID`
+
+The mod id. Example: `L"my-mod"`
+
+### `WH_MOD_VERSION`
+
+The mod version. Example: `L"1.0"`
+
 ## Compilation
 
 As of version 1.0, Windhawk uses Clang 15 ([mingw-w64 toolchain](https://github.com/mstorsjo/llvm-mingw)) and compiles the mods in C++20 mode. The full command line parameters can be seen in editing mode by clicking Ctrl+P and selecting `compile_flags.txt`.
