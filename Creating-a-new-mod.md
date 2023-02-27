@@ -565,6 +565,9 @@ BOOL Wh_Disasm(void* address, WH_DISASM_RESULT* result);
 
 Disassembles an instruction and formats it to human-readable text.
 
+* `address`: The address of the instruction to disassemble.
+* `result`: A pointer to a structure to receive the disassembly information.
+
 **Returns**: A boolean value indicating whether the function succeeded.
 
 ## Constants
