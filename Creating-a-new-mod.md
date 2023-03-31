@@ -288,10 +288,15 @@ Called when the mod is about to be unloaded, after the Windhawk engine removes h
 ### `Wh_ModSettingsChanged`
 
 ```
+// Variant 1:
 void Wh_ModSettingsChanged(void)
+// Variant 2:
+BOOL Wh_ModSettingsChanged(BOOL* bReload)
 ```
 
 Called when the mod settings are changed. Allows the mod to load and apply the new settings.
+
+Variant 2 of the callback allows to unload or reload the mod after settings are changed. If the callback returns `FALSE`, the mod will be unloaded for the target process, and will stay unloaded until settings are changed again. If the callback returns `TRUE` and `*bReload` is set to `TRUE`, the mod will be reloaded after the callback returns.
 
 ## API functions
 
