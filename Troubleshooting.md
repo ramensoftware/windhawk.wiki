@@ -49,7 +49,7 @@ Open the log file that you saved.
 * If the log contains the `ERROR_INTERNET_CANNOT_CONNECT` error, debug symbols can't be downloaded. Check your internet connection and, if you have a firewall installed, your firewall settings.
 * The log may contain a descriptive error message, such as "Windows 10 isn't supported".
 
-If the problem wasn't solved after trying the above, please report the problem [here](https://github.com/ramensoftware/windhawk-mods/issues). Include the mod name in the title, and tag the mod's author using their GitHub handle.
+If the problem wasn't solved after trying the above, please report the problem [here](https://github.com/ramensoftware/windhawk-mods/issues). Include the mod name in the title, and tag the mod's author using their GitHub handle. Attach the collected debug logs to the report.
 
 ## Windhawk isn't compatible with a specific program
 
