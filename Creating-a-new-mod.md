@@ -525,8 +525,9 @@ return value is `NULL`.
 
 ```
 typedef struct tagWH_FIND_SYMBOL {
-    PCWSTR symbol;
     void* address;
+    PCWSTR symbol;
+    PCWSTR symbolDecorated;
 } WH_FIND_SYMBOL;
 
 BOOL Wh_FindNextSymbol(HANDLE symSearch, WH_FIND_SYMBOL* findData);
