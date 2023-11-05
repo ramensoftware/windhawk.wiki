@@ -2,7 +2,7 @@ Creating a new mod or forking an existing mod will switch Windhawk to editing mo
 
 The first guideline is that all you need for mod development can be found in the sidebar on the left. Many other options of VSCode are available via the top menu (File, Edit, etc.), the command palette (Ctrl+Shift+P) and other places, but unless you know what you're doing, you probably don't need to touch them.
 
-![Editing mode screenshot](https://user-images.githubusercontent.com/4129781/164308525-31170518-f6c9-495c-a8b2-ce3718eec7bb.png)
+![Editing mode screenshot](https://github.com/ramensoftware/windhawk/assets/4129781/ba0d6512-a087-4954-93a7-6cc3da4531c6)
 
 More guidelines:
 
