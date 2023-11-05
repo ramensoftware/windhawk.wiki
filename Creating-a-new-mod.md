@@ -354,8 +354,8 @@ Retrieves a string value from the mod's local storage.
 * `valueName`: The name of the value to retrieve.
 * `stringBuffer`: The buffer that will receive the text, terminated with a
 null character.
-* `bufferChars`: The length of `stringBuffer`, in characters. The buffer must
-be large enough to include the terminating null character.
+* `bufferChars`: The length of `stringBuffer`, in characters. The buffer
+must be large enough to include the terminating null character.
 
 **Returns**: The number of characters copied to the buffer, not including the
 terminating null character. If the value doesn't exist, if the buffer is
@@ -377,7 +377,7 @@ Stores a string value in the mod's local storage.
 ### `Wh_GetBinaryValue`
 
 ```
-size_t Wh_GetBinaryValue(PCWSTR valueName, BYTE* buffer, size_t bufferSize);
+size_t Wh_GetBinaryValue(PCWSTR valueName, void* buffer, size_t bufferSize);
 ```
 
 Retrieves a binary value (raw bytes) from the mod's local storage.
@@ -393,7 +393,7 @@ copied and the return value is zero.
 ### `Wh_SetBinaryValue`
 
 ```
-BOOL Wh_SetBinaryValue(PCWSTR valueName, const BYTE* buffer, size_t bufferSize);
+BOOL Wh_SetBinaryValue(PCWSTR valueName, const void* buffer, size_t bufferSize);
 ```
 
 Stores a binary value (raw bytes) in the mod's local storage.
@@ -487,24 +487,34 @@ BOOL Wh_ApplyHookOperations();
 ```
 
 Applies hook operations registered by `Wh_SetFunctionHook` and
-`Wh_RemoveFunctionHook`. Called automatically by Windhawk after `Wh_ModInit`.
-Can't be called before `Wh_ModInit` returns or after `Wh_ModBeforeUninit`
-returns. Note: This function is very slow, avoid using it if possible.
-Ideally, all hooks should be set in `Wh_ModInit` and this function should
-never be used.
+`Wh_RemoveFunctionHook`. Called automatically by Windhawk after
+`Wh_ModInit`. Can't be called before `Wh_ModInit` returns or after
+`Wh_ModBeforeUninit` returns. Note: This function is very slow, avoid
+using it if possible. Ideally, all hooks should be set in `Wh_ModInit`
+and this function should never be used.
 
 **Returns**: A boolean value indicating whether the function succeeded.
 
 ### `Wh_FindFirstSymbol`
 
 ```
+typedef struct tagWH_FIND_SYMBOL_OPTIONS {
+    // The symbol server to query. Set to NULL to query the Microsoft public
+    // symbol server.
+    PCWSTR symbolServer;
+    // Set to TRUE to only retrieve decorated symbols, making the enumeration
+    // faster. Can be especially useful for very large modules such as Chrome or
+    // Firefox.
+    BOOL noUndecoratedSymbols;
+} WH_FIND_SYMBOL_OPTIONS;
+
 typedef struct tagWH_FIND_SYMBOL {
     void* address;
     PCWSTR symbol;
     PCWSTR symbolDecorated;
 } WH_FIND_SYMBOL;
 
-HANDLE Wh_FindFirstSymbol(HMODULE hModule, PCWSTR symbolServer, WH_FIND_SYMBOL* findData);
+HANDLE Wh_FindFirstSymbol(HMODULE hModule, const WH_FIND_SYMBOL_OPTIONS* options, WH_FIND_SYMBOL* findData);
 ```
 
 Returns information about the first symbol for the specified module
@@ -513,8 +523,8 @@ handle.
 * `hModule`: A handle to the loaded module whose information is being
 requested. If this parameter is `NULL`, the module of the current process
 (.exe file) is used.
-* `symbolServer`: The symbol server to query. Pass `NULL` to query the
-Microsoft public symbol server.
+* `options`: Can be used to customize the symbol enumeration. Pass `NULL`
+to use the default options.
 * `findData`: A pointer to a structure to receive the symbol information.
 
 **Returns**: A search handle used in a subsequent call to `Wh_FindNextSymbol` or
@@ -572,7 +582,8 @@ BOOL Wh_Disasm(void* address, WH_DISASM_RESULT* result);
 Disassembles an instruction and formats it to human-readable text.
 
 * `address`: The address of the instruction to disassemble.
-* `result`: A pointer to a structure to receive the disassembly information.
+* `result`: A pointer to a structure to receive the disassembly
+information.
 
 **Returns**: A boolean value indicating whether the function succeeded.
 
