@@ -4,7 +4,7 @@ Windhawk comes with a set of utilities that can be found in `windhawk_utils.h`. 
 
 ### Notable utilities
 
-* `WindhawkUtils::HookSymbols` - A simpler alternative for symbol loading and hooking (uses `Wh_FindFirstSymbol`/`Wh_FindNextSymbol` and Wh_SetFunctionHook). Also implements caching so that the potentially slow symbol enumeration is only done once per binary version.
+* `WindhawkUtils::HookSymbols` - A simpler alternative for symbol loading and hooking (uses `Wh_FindFirstSymbol`/`Wh_FindNextSymbol` and `Wh_SetFunctionHook`). Also implements caching so that the potentially slow symbol enumeration is only done once per binary version.
 * `WindhawkUtils::SetWindowSubclassFromAnyThread` - Similar to [`SetWindowSubclass`](https://learn.microsoft.com/en-us/windows/win32/api/commctrl/nf-commctrl-setwindowsubclass), but can be called from any thread, unlike `SetWindowSubclass` that can't be used to subclass a window across threads.
 * `WindhawkUtils::StringSetting` - A RAII wrapper for a string setting. Uses `Wh_GetStringSetting` to load a value from the settings, and automatically calls `Wh_FreeStringSetting` upon destruction.
 
