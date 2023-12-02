@@ -11,3 +11,4 @@ More guidelines:
 * If the Windhawk sidebar on the left is accidentally closed, you can bring it back with Ctrl+B.
 * When the Windhawk sidebar is visible, Ctrl+B can be used to compile the mod.
 * The editing environment is re-created each time Windhawk is switched to editing mode.
+* If git is installed, Windhawk uses it to track and display code changes since the last successful compilation.
