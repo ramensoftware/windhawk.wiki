@@ -37,7 +37,7 @@ See also: [Mod lifetime](https://github.com/ramensoftware/windhawk/wiki/Mod-life
 
 ## Hooks and calling conventions
 
-A common mistake which often causes crashes is a forgotten calling convention for hook functions. For WinAPI functions, the calling convention is almost always WINAPI.
+A common mistake which often causes crashes is a forgotten calling convention for hook functions. For WinAPI functions, the calling convention is almost always `WINAPI`.
 
 For example:
 ```cpp
