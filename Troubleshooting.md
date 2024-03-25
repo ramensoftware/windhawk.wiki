@@ -67,3 +67,4 @@ If the program isn't known to be incompatible with Windhawk, please report the i
 Programs that are known to be incompatible with Windhawk:
 
 * VirtualBox - see [Issue #25](https://github.com/ramensoftware/windhawk/issues/25).
+* Battlefield 2042 - see [Issue #169](https://github.com/ramensoftware/windhawk/issues/169).
