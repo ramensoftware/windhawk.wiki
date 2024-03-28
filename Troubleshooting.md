@@ -25,7 +25,7 @@ A mod may not work due to various reasons:
 * Incompatibility with an old Windhawk version.
   * Make sure your copy of Windhawk is up-to-date.
 * In case the mod uses debug symbols:
-  * Debug symbols may be unavailable, for example if Microsoft didn't publish debug symbols for a specific Windows preview build.
+  * Debug symbols may be unavailable, for example if Microsoft didn't publish debug symbols for a specific Windows build.
   * Debug symbols may fail to be downloaded, for example because the download is blocked by a firewall.
 * A bug in the mod.
 * A bug in Windhawk.
@@ -45,7 +45,7 @@ Open the log file that you saved.
 
 * If the log is empty, Windhawk likely failed to inject code into the target process. In this case, refer to: [Windhawk isn't usable or causes problems](#windhawk-isnt-usable-or-causes-problems).
   * One exception is if the target process is sandboxed. An example for a sandboxed process is **StartMenuExperienceHost.exe**. In these cases, Windhawks's debug log collection doesn't work. Use Microsoft's [DebugView](https://learn.microsoft.com/en-us/sysinternals/downloads/debugview) tool to collect debug logs.
-* If the log contains the `HTTP_STATUS_NOT_FOUND` error, debug symbols are unavailable. Microsoft doesn't publish debug symbols for some Windows builds, or publishes them with a significant delay. This often occurs with preview builds (Canary, Dev, Beta, or Release Preview builds). For better compatibility with Windhawk, it's best to avoid preview Windows builds.
+* If the log contains the `HTTP_STATUS_NOT_FOUND` error, debug symbols are unavailable. Sometimes, it takes some time (usually no more than a day or two) for symbols to become available after an update is published. For some Windows builds, Microsoft doesn't publish debug symbols at all (rare, but happened in the past).
 * If the log contains the `ERROR_INTERNET_CANNOT_CONNECT` error, debug symbols can't be downloaded. Check your internet connection and, if you have a firewall installed, your firewall settings.
 * The log may contain a descriptive error message, such as "Windows 10 isn't supported".
 
