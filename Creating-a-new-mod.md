@@ -404,6 +404,18 @@ Stores a binary value (raw bytes) in the mod's local storage.
 
 **Returns**: A boolean value indicating whether the function succeeded.
 
+### `Wh_DeleteValue`
+
+```
+BOOL Wh_DeleteValue(PCWSTR valueName);
+```
+
+Deletes a value from the mod's local storage.
+
+* `valueName`: The name of the value to delete.
+
+**Returns**: A boolean value indicating whether the function succeeded.
+
 ### `Wh_GetIntSetting`
 
 ```
@@ -499,10 +511,12 @@ and this function should never be used.
 
 ```
 typedef struct tagWH_FIND_SYMBOL_OPTIONS {
-    // The symbol server to query. Set to NULL to query the Microsoft public
+    // Must be set to `sizeof(WH_FIND_SYMBOL_OPTIONS)`.
+    size_t optionsSize;
+    // The symbol server to query. Set to `NULL` to query the Microsoft public
     // symbol server.
     PCWSTR symbolServer;
-    // Set to TRUE to only retrieve decorated symbols, making the enumeration
+    // Set to `TRUE` to only retrieve decorated symbols, making the enumeration
     // faster. Can be especially useful for very large modules such as Chrome or
     // Firefox.
     BOOL noUndecoratedSymbols;
@@ -587,6 +601,36 @@ information.
 
 **Returns**: A boolean value indicating whether the function succeeded.
 
+### `Wh_GetUrlContent`
+
+```
+typedef struct tagWH_URL_CONTENT {
+    const char* data;
+    size_t length;
+    int statusCode;
+} WH_URL_CONTENT;
+
+const WH_URL_CONTENT* Wh_GetUrlContent(PCWSTR url, void* reserved);
+```
+
+Retrieves the content of a URL. When no longer needed, call
+`Wh_FreeUrlContent` to free the content.
+
+* `url`: The URL to retrieve.
+* `reserved`: Reserved for future use, must be `NULL`.
+
+**Returns**: The retrieved content. In case of an error, `NULL` is returned.
+
+### `Wh_FreeUrlContent`
+
+```
+void Wh_FreeUrlContent(const WH_URL_CONTENT* content);
+```
+
+Frees the content of a URL returned by `Wh_GetUrlContent`.
+
+* `content`: The content to free. If `NULL`, the function does nothing.
+
 ## Constants
 
 There are several defined constants that can be used in the code.
@@ -601,4 +645,4 @@ The mod version. Example: `L"1.0"`
 
 ## Compilation
 
-As of version 1.0, Windhawk uses Clang 15 ([mingw-w64 toolchain](https://github.com/mstorsjo/llvm-mingw)) and compiles the mods in C++20 mode. The full command line parameters can be seen in editing mode by clicking Ctrl+P and selecting `compile_flags.txt`.
+As of version 1.5, Windhawk uses Clang 18 ([mingw-w64 toolchain](https://github.com/mstorsjo/llvm-mingw)) and compiles the mods in C++23 mode. The full command line parameters can be seen in editing mode by clicking Ctrl+P and selecting `compile_flags.txt`.
