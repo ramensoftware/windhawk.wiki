@@ -61,7 +61,7 @@ It seems that launching the processes via VS Code might conflict with some other
 4. In the newly added configuration block, update the "program" or "pid" field accordingly
 5. Start debugger
 
-
+![VS Code launch.json options](https://raw.githubusercontent.com/levitation-opensource/my-windhawk-mods/main/screenshots/vs-code-launch-configurations-for-mod-debugging.png)
 
 
 # Other debugging tips
