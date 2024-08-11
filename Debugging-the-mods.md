@@ -60,7 +60,7 @@ It seems that launching the processes via VS Code might conflict with some other
 ## Attaching to a running process
 
 1. Open launch.json
-2. Click on bottom right "Add configuration...". A popup menu will open in the middle of configuration file.
+2. Click on bottom right "Add configuration...". A popup menu will open in the middle of configuration file
 3. Choose "CodeLLDB: Attach by Name" or "CodeLLDB: Attach to PID" option
 4. In the newly added configuration block, update the "program" or "pid" field accordingly
 5. Also update the "name" field of that configuration block, so that each configuration block has a different name
