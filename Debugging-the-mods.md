@@ -14,8 +14,8 @@ Install Visual Studio Code. Despite a confusingly similar name, this is a totall
 
 Then install the following VS Code extensions:
 
-[C/C++ for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
-[CodeLLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb)
+* [C/C++ for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
+* [CodeLLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb)
 
 
 # Setting up debugging configuration in Visual Studio Code
@@ -27,7 +27,7 @@ When you first start debugging, choose CodeLLDB as a debugger. Visual Studio Cod
 
 ## Launching a program when starting debugging
 
-The launch.json looks like following when Notepad is the example debug target:
+The launch.json looks like following when Notepad is set as an example debug target:
 
 ```
 {
