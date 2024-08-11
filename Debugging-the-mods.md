@@ -63,7 +63,8 @@ It seems that launching the processes via VS Code might conflict with some other
 2. Click on bottom right "Add configuration...". A popup menu will open in the middle of configuration file.
 3. Choose "CodeLLDB: Attach by Name" or "CodeLLDB: Attach to PID" option
 4. In the newly added configuration block, update the "program" or "pid" field accordingly
-5. Start debugger
+5. Also update the "name" field of that configuration block, so that each configuration block has a different name
+6. Start debugger and select the desired configuration block name
 
 ![VS Code launch.json options](https://raw.githubusercontent.com/levitation-opensource/my-windhawk-mods/main/screenshots/vs-code-launch-configurations-for-mod-debugging.png)
 
