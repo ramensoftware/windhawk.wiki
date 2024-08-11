@@ -68,9 +68,12 @@ As a sidenote, launching the processes via VS Code stopped working in my machine
 
 If you want the mod code to trigger a breakpoint, then you can use the following code
 
+```
 if (IsDebuggerPresent())
         DebugBreak();
-IsDebuggerPresent() check is needed, else the program will crash without a debugger attached.
+```
+
+`IsDebuggerPresent()` check is needed, else the program will crash without a debugger attached.
 
 
 
