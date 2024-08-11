@@ -72,7 +72,7 @@ If needed, then attach debugger first and then enable the mod only after that, s
 
 # Other debugging tips
 
-In order to conveniently break into the debugger at a suitable code line in your mod, you can use a breakpoint function.
+In order to conveniently break into the debugger at a suitable code line in your mod, you can use a Windows API breakpoint function.
 
 If you want the mod code to trigger a breakpoint, then you can use the following code:
 
