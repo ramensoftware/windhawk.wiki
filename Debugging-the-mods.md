@@ -50,6 +50,8 @@ The launch.json looks like following when Notepad is set as an example debug tar
 
 The above configuration launches Notepad when you start debugging in Visual Studio Code.
 
+It seems that launching the processes via VS Code might conflict with some other software in some machines and might not work. Attaching to a running process seems to work regardless. The instruction for attaching to a running process is below. If needed, then attach debugger first and then enable the mod only after that.
+
 
 ## Attaching to a running process
 
@@ -60,8 +62,6 @@ The above configuration launches Notepad when you start debugging in Visual Stud
 5. Start debugger
 
 
-
-It seems that launching the processes via VS Code might conflict with some other software in some machines and might not work. Attaching seems to work regardless. If needed, then attach debugger first and then enable the mod only after that.
 
 
 # Other debugging tips
