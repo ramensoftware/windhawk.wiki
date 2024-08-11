@@ -3,9 +3,9 @@
 In the mod source file header, add or update the line starting with `@compilerOptions`, by specifying the flags `--optimize=0 --debug`. 
 
 A couple of example source code lines with these flags added:
-`// @compilerOptions --optimize=0 --debug`
-or
-`// @compilerOptions -lshlwapi -lcomctl32 --optimize=0 --debug`
+<br>`// @compilerOptions --optimize=0 --debug`
+<br>or
+<br>`// @compilerOptions -lshlwapi -lcomctl32 --optimize=0 --debug`
 
 
 # Setting up a debugger
