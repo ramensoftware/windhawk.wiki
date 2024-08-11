@@ -61,7 +61,7 @@ It seems that launching the processes via VS Code might conflict with some other
 
 1. Open launch.json
 2. Click on bottom right "Add configuration...". A popup menu will open in the middle of configuration file.
-3. Choose "CodeLLDB: Attach by Name" or "CodeLLDB: Attach to PID" options
+3. Choose "CodeLLDB: Attach by Name" or "CodeLLDB: Attach to PID" option
 4. In the newly added configuration block, update the "program" or "pid" field accordingly
 5. Start debugger
 
