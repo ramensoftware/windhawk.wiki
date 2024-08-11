@@ -26,12 +26,12 @@ After installing VS Code, install also the following VS Code extensions:
 
 You do not need to manually open the Windhawk mods source folder or files there in order to debug your mod.
 
-When you first start debugging, choose CodeLLDB as a debugger. VS Code will create a launch.json for you. You need to edit it slightly.
+When you first start debugging, choose **CodeLLDB** as a debugger. VS Code will create a `launch.json` for you. You will need to edit it slightly.
 
 
 ## Launching a program when starting debugging
 
-The launch.json looks like following when Notepad is set as an example debug target:
+The `launch.json` looks like following when **Notepad** is set as an example debug target:
 
 ```
 {
@@ -52,9 +52,9 @@ The launch.json looks like following when Notepad is set as an example debug tar
 }
 ```
 
-The above configuration launches Notepad when you start debugging in VS Code.
+The above configuration launches **Notepad** when you start debugging in VS Code.
 
-It seems that launching the processes via VS Code might conflict with some other software in some machines and might not work. Attaching to a running process seems to work regardless. The instruction for attaching to a running process is below. If needed, then attach debugger first and then enable the mod only after that.
+It seems that launching the processes via VS Code might conflict with some other software in some machines and might not work (nothing happens when you start debugging). As an alternative, attaching to a running process seems to work regardless. The instruction for attaching to a running process is below. 
 
 
 ## Attaching to a running process
@@ -67,10 +67,14 @@ It seems that launching the processes via VS Code might conflict with some other
 
 ![VS Code launch.json options](https://raw.githubusercontent.com/levitation-opensource/my-windhawk-mods/main/screenshots/vs-code-launch-configurations-for-mod-debugging.png)
 
+If needed, then attach debugger first and then enable the mod only after that, so that the mod will not crash the process before you start debugging.
+
 
 # Other debugging tips
 
-If you want the mod code to trigger a breakpoint, then you can use the following code
+In order to conveniently break into the debugger at the suitable code line in your mod, you can use a breakpoint function.
+
+If you want the mod code to trigger a breakpoint, then you can use the following code:
 
 ```
 if (IsDebuggerPresent())
