@@ -68,7 +68,7 @@ It seems that launching the processes via VS Code might conflict with some other
 
 ![VS Code launch.json options](https://raw.githubusercontent.com/levitation-opensource/my-windhawk-mods/main/screenshots/vs-code-launch-configurations-for-mod-debugging.png)
 
-If needed, then attach debugger first and then enable the mod only after that, so that the mod will not crash the process before you start debugging.
+If the mod you are developing has a bug and crashes your process before you manage to attach, then attach debugger first and then enable the mod in Windhawk only after that. Then the debugger will break into the offending line in your code.
 
 
 # Other debugging tips
