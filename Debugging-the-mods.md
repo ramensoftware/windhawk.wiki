@@ -8,21 +8,23 @@ A couple of example source code lines with these flags added:
 <br>`// @compilerOptions -lshlwapi -lcomctl32 --optimize=0 --debug`
 
 
-# Setting up a debugger
+# Installing a debugger and required extensions
 
-Install Visual Studio Code. Despite a confusingly similar name, this is a totally different program than Microsoft Visual Studio. The latter would need a more involved setup to enable mods' debugging, so this instruction applies to Visual Studio Code. With the setup described below, Visual Studio Code is compatible with Windhawk mods - it nicely shows the source code, the variables, is able to set breakpoints and to step through the code.
+Install [Visual Studio Code](https://code.visualstudio.com/). Despite a confusingly similar name, this is a totally different program than Microsoft Visual Studio. The latter would need a more involved setup to enable mods' debugging, because Windhawk uses mingw target, and Microsoft Visual Studio does not support the symbol format compiled for mingw. So this instruction currently applies to using Visual Studio Code. 
 
-Then install the following VS Code extensions:
+With the setup described below, Visual Studio Code is compatible with Windhawk mods - it nicely shows the source code, the variables, is able to set breakpoints and to step through the code.
+
+After installing VS Code, install also the following VS Code extensions:
 
 * [C/C++ for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
 * [CodeLLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb)
 
 
-# Setting up debugging configuration in Visual Studio Code
+# Setting up debugging configuration in VS Code
 
 You do not need to manually open the Windhawk mods source folder or files there in order to debug your mod.
 
-When you first start debugging, choose CodeLLDB as a debugger. Visual Studio Code will create a launch.json for you. You need to edit it slightly.
+When you first start debugging, choose CodeLLDB as a debugger. VS Code will create a launch.json for you. You need to edit it slightly.
 
 
 ## Launching a program when starting debugging
@@ -48,7 +50,7 @@ The launch.json looks like following when Notepad is set as an example debug tar
 }
 ```
 
-The above configuration launches Notepad when you start debugging in Visual Studio Code.
+The above configuration launches Notepad when you start debugging in VS Code.
 
 It seems that launching the processes via VS Code might conflict with some other software in some machines and might not work. Attaching to a running process seems to work regardless. The instruction for attaching to a running process is below. If needed, then attach debugger first and then enable the mod only after that.
 
