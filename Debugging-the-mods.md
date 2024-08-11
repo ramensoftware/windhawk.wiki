@@ -61,7 +61,7 @@ The above configuration launches Notepad when you start debugging in Visual Stud
 
 
 
-As a sidenote, launching the processes via VS Code stopped working in my machine for some reason. So now I always use attaching instead. If needed, then I attach debugger first and then enable the mod only after that.
+It seems that launching the processes via VS Code might conflict with some other software in some machines and might not work. Attaching seems to work regardless. If needed, then attach debugger first and then enable the mod only after that.
 
 
 # Other debugging tips
