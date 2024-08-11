@@ -10,7 +10,9 @@ A couple of example source code lines with these flags added:
 
 # Installing a debugger and required extensions
 
-Install [Visual Studio Code](https://code.visualstudio.com/). Despite a confusingly similar name, this is a totally different program than Microsoft Visual Studio. The latter would need a more involved setup to enable mods' debugging, because Windhawk uses mingw target, and Microsoft Visual Studio does not support the symbol format compiled for mingw. So this instruction currently applies to using Visual Studio Code. 
+Install [Visual Studio Code](https://code.visualstudio.com/). 
+
+Despite a confusingly similar name, this is a totally different program than Microsoft Visual Studio. The latter would need a more involved setup to enable mods' debugging, because Windhawk internally uses _mingw_ target, and Microsoft Visual Studio does not support the symbol format compiled for _mingw_. So this instruction currently applies to using Visual Studio Code. 
 
 With the setup described below, Visual Studio Code is compatible with Windhawk mods - it nicely shows the source code, the variables, is able to set breakpoints and to step through the code.
 
