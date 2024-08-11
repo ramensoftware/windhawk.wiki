@@ -26,7 +26,7 @@ After installing VS Code, install also the following VS Code extensions:
 
 You do not need to manually open the Windhawk mods source folder or files there in order to debug your mod.
 
-When you first start debugging, choose **CodeLLDB** as a debugger. VS Code will create a `launch.json` for you. You will need to edit it slightly.
+When you first start debugging, choose `CodeLLDB` as a debugger. VS Code will create a `launch.json` for you. You will need to edit it slightly.
 
 
 ## Launching a program when starting debugging
