@@ -1,7 +1,7 @@
 # Short summary
 
 1. Use `@compilerOptions --optimize=0 --debug` in the mod's metadata.
-2. Use Visual Studio Code.
+2. Use [Visual Studio Code](https://code.visualstudio.com/).
 3. Install the following extensions:
 <br>[C/C++ for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
 <br>[CodeLLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb)
