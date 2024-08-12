@@ -1,9 +1,9 @@
 # Enabling debug mode compilation
 
-In the mod source file header, add or update the line starting with `// @compilerOptions`, by specifying the following flags:
+In the mod source file metadata section, add or update the line starting with `// @compilerOptions`, by specifying the following flags:
 <br>`--optimize=0 --debug`
 
-A couple of example source code lines with these flags added:
+A couple of example metadata line variations with these flags added:
 <br>`// @compilerOptions --optimize=0 --debug`
 <br>`// @compilerOptions -lshlwapi -lcomctl32 --optimize=0 --debug`
 
