@@ -7,7 +7,7 @@ A couple of example metadata line variations with these flags added:
 <br>`// @compilerOptions --optimize=0 --debug`
 <br>`// @compilerOptions -lshlwapi -lcomctl32 --optimize=0 --debug`
 
-This enables debug symbols information inside the dll, as well as disables optimizations, so that the assembly code is less obfuscated and the debugger is properly able to relate it to the source code.
+This enables debug symbols information inside the mod's dll, as well as disables optimizations, so that the assembly code is less obfuscated and the debugger is properly able to relate it to the source code.
 
 
 # Installing a debugger and required extensions
