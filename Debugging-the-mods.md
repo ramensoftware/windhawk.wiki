@@ -87,7 +87,7 @@ if (IsDebuggerPresent())
 If your mod happens to create its own thread, then you can pause the program in the debugger. After pausing, your thread is visible in the VS Code threads list and when clicking on that thread, you can navigate its call stack. Once you click on a function that belongs to your mod, the source code opens automatically.
 
 ## Using VS Code breakpoints
-In case your code does not cause the debugger to break automatically, then you need to open the mod's source file manually and set the breakpoints from VS Code UI.
+In case your code does not cause the debugger to break automatically nor can you conveniently use the thread stacks, then you need to find and open the mod's source file manually from `C:\ProgramData\Windhawk\ModsSource\` folder and set the breakpoints from VS Code UI.
 
 
 
