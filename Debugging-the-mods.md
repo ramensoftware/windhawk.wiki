@@ -1,6 +1,6 @@
 # Enabling debug mode compilation
 
-In the mod source file header, add or update the line starting with `@compilerOptions`, by specifying the following flags:
+In the mod source file header, add or update the line starting with `// @compilerOptions`, by specifying the following flags:
 <br>`--optimize=0 --debug`. 
 
 A couple of example source code lines with these flags added:
