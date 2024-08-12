@@ -71,8 +71,9 @@ If the mod you are developing has a bug and crashes your process before you mana
 
 # How to break into the code
 
-## Debugbreak call in the code. 
-In order to conveniently break into the debugger at a suitable code line in your mod, you can use a Windows API breakpoint function. VS Code will find and open your mod source file automatically when there is an exception or `DebugBreak()` API call in the code. 
+## DebugBreak() call in the code
+In order to conveniently break into the debugger at a suitable code line in your mod, you can use a Windows API's `DebugBreak()` function. VS Code will find and open your mod source file automatically when there is an exception or `DebugBreak()` API call in the code. 
+
 If you want the mod code to trigger a breakpoint, then you can use the following code:
 
 ```
@@ -82,7 +83,7 @@ if (IsDebuggerPresent())
 
 `IsDebuggerPresent()` check is needed, else the program will crash without a debugger attached.
 
-## Using the stack of mod's own thread, if that exists
+## Using the stack of a mod's own thread, if it has one
 If your mod happens to create its own thread, then you can pause the program in the debugger. After pausing, your thread is visible in the VS Code threads list and when clicking on that thread, you can navigate its call stack. Once you click on a function that belongs to your mod, the source code opens automatically.
 
 ## Using VS Code breakpoints
