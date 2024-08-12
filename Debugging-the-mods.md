@@ -1,3 +1,13 @@
+# Short summary
+
+1. Use `@compilerOptions --optimize=0 --debug` in the mod's metadata.
+2. Use Visual Studio Code.
+3. Install the following extensions:
+  * [C/C++ for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
+  * [CodeLLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb)
+4. Use `if (IsDebuggerPresent()) DebugBreak();` in the mod's code to trigger breaking into the debugger.
+
+
 # Enabling debug mode compilation
 
 In the mod source file metadata section, add or update the line starting with `// @compilerOptions`, by specifying the following flags:
