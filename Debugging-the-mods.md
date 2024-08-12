@@ -5,7 +5,6 @@ In the mod source file header, add or update the line starting with `// @compile
 
 A couple of example source code lines with these flags added:
 <br>`// @compilerOptions --optimize=0 --debug`
-<br>or
 <br>`// @compilerOptions -lshlwapi -lcomctl32 --optimize=0 --debug`
 
 
