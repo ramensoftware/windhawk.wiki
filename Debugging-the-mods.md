@@ -24,7 +24,7 @@ After installing VS Code, install also the following VS Code extensions:
 
 # Setting up debugging configuration in VS Code
 
-You do not need to manually open the Windhawk mods source folder or files there in order to debug your mod. VS Code will find and open your mod source file automatically once you break into your code.
+You do not necessarily need to manually open the Windhawk mods source folder or files there in order to debug your mod. VS Code will find and open your mod source file automatically when there is an exception or `DebugBreak()` API call in the code. In case your code does not cause the debugger to break automatically, then you need to open the mod's source file manually and set the breakpoints from VS Code UI.
 
 When you first start debugging, choose `CodeLLDB` as a debugger. VS Code will create a `launch.json` for you. You will need to edit it slightly.
 
