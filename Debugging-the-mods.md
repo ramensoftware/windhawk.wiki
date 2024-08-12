@@ -24,8 +24,6 @@ After installing VS Code, install also the following VS Code extensions:
 
 # Setting up debugging configuration in VS Code
 
-You do not necessarily need to manually open the Windhawk mods source folder or files there in order to debug your mod. VS Code will find and open your mod source file automatically when there is an exception or `DebugBreak()` API call in the code. In case your code does not cause the debugger to break automatically, then you need to open the mod's source file manually and set the breakpoints from VS Code UI.
-
 When you first start debugging, choose `CodeLLDB` as a debugger. VS Code will create a `launch.json` for you. You will need to edit it slightly.
 
 
@@ -71,10 +69,9 @@ It seems that launching the processes via VS Code might conflict with some other
 If the mod you are developing has a bug and crashes your process before you manage to attach, then attach debugger first and then enable the mod in Windhawk only after that. Then the debugger will break into the offending line in your code.
 
 
-# Other debugging tips
+# How to break into the code
 
-In order to conveniently break into the debugger at a suitable code line in your mod, you can use a Windows API breakpoint function.
-
+1. In order to conveniently break into the debugger at a suitable code line in your mod, you can use a Windows API breakpoint function. VS Code will find and open your mod source file automatically when there is an exception or `DebugBreak()` API call in the code. 
 If you want the mod code to trigger a breakpoint, then you can use the following code:
 
 ```
@@ -83,6 +80,11 @@ if (IsDebuggerPresent())
 ```
 
 `IsDebuggerPresent()` check is needed, else the program will crash without a debugger attached.
+
+2. If your mod happens to create its own thread, then you can pause the program in the debugger. After pausing, your thread is visible in the VS Code threads list and when clicking on that thread, you can navigate its call stack. Once you click on a function that belongs to your mod, the source code opens automatically.
+
+3. In case your code does not cause the debugger to break automatically, then you need to open the mod's source file manually and set the breakpoints from VS Code UI.
+
 
 
 
