@@ -1,106 +1,41 @@
 # Short summary
 
-1. Use `@compilerOptions --optimize=0 --debug` in the mod's metadata.
-2. Use [Visual Studio Code](https://code.visualstudio.com/).
-3. Install the following extensions:
-<br>[C/C++ for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
-<br>[CodeLLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb)
-4. Use `if (IsDebuggerPresent()) DebugBreak();` in the mod's code to trigger breaking into the debugger.
+1. Install the CodeLLDB extension using the instructions below.
+2. Add `--optimize=0 --debug` to the mod's `@compilerOptions` metadata entry.
+3. Add a debugging configuration for launching a process in debug mode, or for attaching to a running process.
+4. Start debugging.
 
+## Install the CodeLLDB extension
 
-# Enabling debug mode compilation
+To be able to debug mods in Windhawk, first install the CodeLLDB debugging extension for Windhawk:
+1. Enter editing mode.
+2. Press Ctrl+P, type "ext install vadimcn.vscode-lldb" and press Enter.
+3. Restore the Windhawk sidebar by pressing the button on the bottom right or with Ctrl+B.
 
-In the mod source file metadata section, add or update the line starting with `// @compilerOptions`, by specifying the following flags:
-<br>`--optimize=0 --debug`
+https://github.com/user-attachments/assets/8e048b5d-e659-4dc3-93f0-b897a60f426f
 
-A couple of example metadata line variations with these flags added:
-<br>`// @compilerOptions --optimize=0 --debug`
-<br>`// @compilerOptions -lshlwapi -lcomctl32 --optimize=0 --debug`
+## Add debugging flags to the mod's compiler options
 
-This enables debug symbols information inside the mod's dll, as well as disables optimizations, so that the assembly code is less obfuscated and the debugger is properly able to relate it to the source code.
+To be able to debug a mod properly, it has to be compiled for debugging. Add `--optimize=0 --debug` to the mod's `@compilerOptions` metadata entry.
 
+https://github.com/user-attachments/assets/f7545836-2eb1-4f49-b610-aa3381e9d485
 
-# Installing a debugger and required extensions
+## Attach to a running process
 
-Install [Visual Studio Code](https://code.visualstudio.com/). 
+1. Press Ctrl+Shift+D to switch to the Run and Debug view.
+2. Click on "create a launch.json file". If another configuration already exists, click on "Add configuration..." and choose "Attach to PID".
+3. Set "request" to "attach".
+4. Remove "args" and "cwd".
+5. Set the program path for "program", or, to pick from a list, replace "program" with `"pid": "${command:pickMyProcess}"`.
+6. Make sure the right configuration is selected, and click on the green arrow to start debugging.
 
-Despite a confusingly similar name, this is a totally different program than Microsoft Visual Studio. The latter would need a more involved setup to enable mods' debugging, because Windhawk internally uses _mingw_ target, and Microsoft Visual Studio does not support the symbol format compiled for _mingw_. So this instruction currently applies to using Visual Studio Code. 
+https://github.com/user-attachments/assets/14e97547-1865-49d0-bb11-cfcd8af1c120
 
-With the setup described below, Visual Studio Code is compatible with Windhawk mods - it nicely shows the source code, the variables, is able to set breakpoints and to step through the code.
+## Run a process in debug mode
 
-After installing VS Code, install also the following VS Code extensions:
+1. Press Ctrl+Shift+D to switch to the Run and Debug view.
+2. Click on "create a launch.json file". If another configuration already exists, click on "Add configuration..." and choose "Launch".
+3. Set the program path for "program". Repeat each backslash twice.
+4. Make sure the right configuration is selected, and click on the green arrow to start debugging.
 
-* [C/C++ for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
-* [CodeLLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb)
-
-
-# Setting up debugging configuration in VS Code
-
-When you first start debugging, choose `CodeLLDB` as a debugger. VS Code will create a `launch.json` for you. You will need to edit it slightly.
-
-
-## Launching a program when starting debugging
-
-The `launch.json` looks like following when **Notepad** is set as an example debug target:
-
-```
-{
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "type": "lldb",
-            "request": "launch",
-            "name": "Debug",
-            "program": "C:\\Windows\\System32\\notepad.exe",
-            "args": [],
-            "cwd": "${workspaceFolder}"
-        }
-    ]
-}
-```
-
-The above configuration launches **Notepad** when you start debugging in VS Code.
-
-It seems that launching the processes via VS Code might conflict with some other software in some machines and might not work (nothing happens when you start debugging). As an alternative, attaching to a running process seems to work regardless. The instruction for attaching to a running process is below. 
-
-
-## Attaching to a running process
-
-1. Open launch.json
-2. Click on bottom right "Add configuration...". A popup menu will open in the middle of configuration file
-3. Choose "CodeLLDB: Attach by Name" or "CodeLLDB: Attach to PID" option
-4. In the newly added configuration block, update the "program" or "pid" field accordingly
-5. Also update the "name" field of that configuration block, so that each configuration block has a different name
-6. Start debugger and select the desired configuration block name
-
-![VS Code launch.json options](https://raw.githubusercontent.com/levitation-opensource/my-windhawk-mods/main/screenshots/vs-code-launch-configurations-for-mod-debugging.png)
-
-If the mod you are developing has a bug and crashes your process before you manage to attach, then attach debugger first and then enable the mod in Windhawk only after that. Then the debugger will break into the offending line in your code.
-
-
-# How to break into the code
-
-## DebugBreak() call in the code
-In order to conveniently break into the debugger at a suitable code line in your mod, you can use a Windows API's `DebugBreak()` function. VS Code will find and open your mod source file automatically when there is an exception or `DebugBreak()` API call in the code. 
-
-If you want the mod code to trigger a breakpoint, then you can use the following code:
-
-```
-if (IsDebuggerPresent())
-        DebugBreak();
-```
-
-`IsDebuggerPresent()` check is needed, else the program will crash without a debugger attached.
-
-## Using the stack of a mod's own thread, if it has one
-If your mod happens to create its own thread, then you can pause the program in the debugger. After pausing, your thread is visible in the VS Code threads list and when clicking on that thread, you can navigate its call stack. Once you click on a function that belongs to your mod, the source code opens automatically.
-
-## Using VS Code breakpoints
-In case your code does not cause the debugger to break automatically nor can you conveniently use the thread stacks, then you need to find and open the mod's source file manually from `C:\ProgramData\Windhawk\ModsSource\` folder and set the breakpoints from VS Code UI.
-
-
-
-
+https://github.com/user-attachments/assets/f0013277-969c-42db-816d-850cb94b0013
