@@ -44,7 +44,6 @@ Pick a mod that doesn't work and collect debug logs as following:
 Open the log file that you saved.
 
 * If the log is empty, Windhawk likely failed to inject code into the target process. In this case, refer to: [Windhawk isn't usable or causes problems](#windhawk-isnt-usable-or-causes-problems).
-  * One exception is if the target process is sandboxed. An example for a sandboxed process is **StartMenuExperienceHost.exe**. In these cases, Windhawks's debug log collection doesn't work. Use Microsoft's [DebugView](https://learn.microsoft.com/en-us/sysinternals/downloads/debugview) tool to collect debug logs.
 * If the log contains the `HTTP_STATUS_NOT_FOUND` error, debug symbols are unavailable. Sometimes, it takes some time (usually no more than a day or two) for symbols to become available after an update is published. For some Windows builds, Microsoft doesn't publish debug symbols at all (rare, but happened in the past).
 * If the log contains the `ERROR_INTERNET_CANNOT_CONNECT` error, debug symbols can't be downloaded. Check your internet connection and, if you have a firewall installed, your firewall settings.
 * The log may contain a descriptive error message, such as "Windows 10 isn't supported".
