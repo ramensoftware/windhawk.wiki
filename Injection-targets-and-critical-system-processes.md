@@ -46,7 +46,7 @@ Since incompatibilities with Windhawk are rare, it was decided to inject code in
 However, this default behavior may cause issues in certain cases:
 
 * **Incompatibility with a program**: If a program is incompatible with Windhawk, it can be added to the exclusion list (see [Windhawk targets](windhawk-targets)). Programs that are known to be incompatible with Windhawk can be found [here](https://github.com/ramensoftware/windhawk/wiki/Troubleshooting#windhawk-isnt-compatible-with-a-specific-program).
-* **Incompatibility with antivirus or other security software**: Some antivirus or security software may conflict with Windhawk due to its intrusive nature. Some information about it can be found [here](https://github.com/ramensoftware/windhawk/wiki/Troubleshooting#windhawk-isnt-usable-or-causes-problems). If nothing else works, you can try excluding all processes but the ones you'd like to customize. Note that, as mentioned earlier, some mods might not work correctly in this case since they will be loaded early enough. Therefore, this option is only recommended as a last resort.
+* **Incompatibility with antivirus or other security software**: Some antivirus or security software may conflict with Windhawk due to its intrusive nature. Some information about it can be found [here](https://github.com/ramensoftware/windhawk/wiki/Troubleshooting#windhawk-isnt-usable-or-causes-problems). If nothing else works, you can try excluding all processes but the ones you'd like to customize. Note that, as mentioned earlier, some mods might not work correctly in this case since they won't be loaded early enough. Therefore, this option is only recommended as a last resort.
 
 ### Future improvements
 
