@@ -1,6 +1,6 @@
 ## Windhawk targets
 
-By default, the Windhawk engine is injected into all processes except [a predefined list of critical system processes](#why-windhawk-doesnt-target-only-processes-that-are-targeted-by-mods). This injection allows Windhawk to load and manage the relevant mods in the target processes.
+By default, the Windhawk engine is injected into all processes except [a predefined list of critical system processes](#the-list-of-critical-system-processes). This injection allows Windhawk to load and manage the relevant mods in the target processes.
 
 You can customize this behavior in the Windhawk settings:
 
@@ -22,7 +22,7 @@ Each mod specifies the processes it targets. A target can be:
 * A fixed name or path, such as `calc.exe` or `C:\Windows\notepad.exe`.
 * A pattern, such as `*` to target all processes or `C:\folder\*` to target all processes in a specific folder.
 
-When the Windhawk engine is injected into a process, it loads mods that target that process. However, there is an exception for [the predefined list of critical system processes](#why-windhawk-doesnt-target-only-processes-that-are-targeted-by-mods): pattern-based targets (e.g., `*` or `C:\folder\*`) are ignored, and mods will only be loaded if they explicitly target the process (e.g., `critical.exe`).
+When the Windhawk engine is injected into a process, it loads mods that target that process. However, there is an exception for [the predefined list of critical system processes](#the-list-of-critical-system-processes): pattern-based targets (e.g., `*` or `C:\folder\*`) are ignored, and mods will only be loaded if they explicitly target the process (e.g., `critical.exe`).
 
 This behavior can be customized in Windhawk's advanced settings.
 
