@@ -254,7 +254,7 @@ See also: [[Mod lifetime|Mod-lifetime]].
 ### `Wh_ModInit`
 
 ```
-BOOL Wh_ModInit(void)
+BOOL Wh_ModInit()
 ```
 
 The first callback function that is called by the Windhawk engine. Called before the target process starts executing, unless the process is already running when the mod is loading. Allows the mod to initialize and to set up hooks using the Wh_SetFunctionHook API function (see below).
@@ -264,7 +264,7 @@ The mod must return `TRUE` if initialization is successful. If `FALSE` is return
 ### `Wh_ModAfterInit`
 
 ```
-void Wh_ModAfterInit(void)
+void Wh_ModAfterInit()
 ```
 
 Called after `Wh_ModInit` and after the Windhawk engine completes setting up hooks.
@@ -272,7 +272,7 @@ Called after `Wh_ModInit` and after the Windhawk engine completes setting up hoo
 ### `Wh_ModBeforeUninit`
 
 ```
-void Wh_ModBeforeUninit(void)
+void Wh_ModBeforeUninit()
 ```
 
 Called when the mod is about to be unloaded, before the Windhawk engine removes hooks.
@@ -280,7 +280,7 @@ Called when the mod is about to be unloaded, before the Windhawk engine removes 
 ### `Wh_ModUninit`
 
 ```
-void Wh_ModUninit(void)
+void Wh_ModUninit()
 ```
 
 Called when the mod is about to be unloaded, after the Windhawk engine removes hooks.
@@ -289,7 +289,7 @@ Called when the mod is about to be unloaded, after the Windhawk engine removes h
 
 ```
 // Variant 1:
-void Wh_ModSettingsChanged(void)
+void Wh_ModSettingsChanged()
 // Variant 2:
 BOOL Wh_ModSettingsChanged(BOOL* bReload)
 ```
