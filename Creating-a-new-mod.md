@@ -416,6 +416,25 @@ Deletes a value from the mod's local storage.
 
 **Returns**: A boolean value indicating whether the function succeeded.
 
+### `Wh_GetModStoragePath`
+
+```
+size_t Wh_GetModStoragePath(PWSTR pathBuffer, size_t bufferChars);
+```
+
+Retrieves the mod's storage directory path. The directory can be used by the mod
+to store any necessary files. The directory will be removed when the mod is
+removed.
+
+* `pathBuffer`: The buffer that will receive the path, terminated with a null
+  character.
+* `bufferChars`: The length of `pathBuffer`, in characters. The buffer must be
+  large enough to include the terminating null character.
+
+**Returns**: The number of characters copied to the buffer, not including the
+terminating null character. If the buffer is not large enough or in case of an
+error, an empty string is returned.
+
 ### `Wh_GetIntSetting`
 
 ```
@@ -472,7 +491,7 @@ overridden by the detour function.
 * `hookFunction`: A pointer to the detour function, which will override the
 target function.
 * `originalFunction`: A pointer to the trampoline function, which will be
-used to call the original target function.
+used to call the original target function. Can be `NULL`.
 
 **Returns**: A boolean value indicating whether the function succeeded.
 
@@ -604,20 +623,33 @@ information.
 ### `Wh_GetUrlContent`
 
 ```
+typedef struct tagWH_GET_URL_CONTENT_OPTIONS {
+    // Must be set to `sizeof(WH_GET_URL_CONTENT_OPTIONS)`.
+    size_t optionsSize;
+    // The path to the file to which the content will be written. If set, the
+    // data will be written to the file and the `data` field of the returned
+    // struct will be `NULL`. If this field is `NULL`, the content will be
+    // returned in the `data` field.
+    PCWSTR targetFilePath;
+} WH_GET_URL_CONTENT_OPTIONS;
+
 typedef struct tagWH_URL_CONTENT {
     const char* data;
     size_t length;
     int statusCode;
 } WH_URL_CONTENT;
 
-const WH_URL_CONTENT* Wh_GetUrlContent(PCWSTR url, void* reserved);
+const WH_URL_CONTENT* Wh_GetUrlContent(
+    PCWSTR url,
+    const WH_GET_URL_CONTENT_OPTIONS* options);
 ```
 
 Retrieves the content of a URL. When no longer needed, call
 `Wh_FreeUrlContent` to free the content.
 
 * `url`: The URL to retrieve.
-* `reserved`: Reserved for future use, must be `NULL`.
+* `options`: The options for the URL content retrieval. Pass `NULL` to use the
+  default options.
 
 **Returns**: The retrieved content. In case of an error, `NULL` is returned.
 
@@ -645,4 +677,4 @@ The mod version. Example: `L"1.0"`
 
 ## Compilation
 
-As of version 1.5, Windhawk uses Clang 18 ([mingw-w64 toolchain](https://github.com/mstorsjo/llvm-mingw)) and compiles the mods in C++23 mode. The full command line parameters can be seen in editing mode by clicking Ctrl+P and selecting `compile_flags.txt`.
+As of version 1.6, Windhawk uses Clang 20 ([mingw-w64 toolchain](https://github.com/mstorsjo/llvm-mingw)) and compiles the mods in C++23 mode. The full command line parameters can be seen in editing mode by clicking Ctrl+P and selecting `compile_flags.txt`.
