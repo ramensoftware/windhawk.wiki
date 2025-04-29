@@ -133,9 +133,19 @@ There can be any number of `@exclude` entries.
 ```
 // @architecture x86
 // @architecture x86-64
+// @architecture amd64
+// @architecture arm64
 ```
 
-A list of supported architectures. If no `@architecture` entry is specified, all architectures which are supported by Windhawk are regarded as supported by the mod.
+A list of supported architectures. Specifying no `@architecture` entries is equivalent to specifying both `x86` and `x86-64`.
+
+Due to compatibility reasons, the names might be slightly misleading.
+
+* **x86** - The mod is compiled as 32-bit (x86).
+* **amd64** - The mod is compiled as 64-bit (x86-64).
+* **arm64** - The mod is compiled as ARM64 (AArch64). Ignored on non-ARM64 devices.
+* **x86-64** - On non-ARM64 devices, equivalent to **amd64**. On ARM64 devices: if the mod only targets processes from the predefined list below, equivalent to **arm64**. Otherwise, equivalent to specifying both **amd64** and **arm64**.
+  * The predefined list of processes: StartMenuExperienceHost.exe, SearchHost.exe, explorer.exe, ShellExperienceHost.exe, ShellHost.exe, dwm.exe, notepad.exe, regedit.exe.
 
 There can be any number of `@architecture` entries.
 
