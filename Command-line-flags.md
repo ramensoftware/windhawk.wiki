@@ -10,4 +10,5 @@ Other command-line flags that may be useful:
 ```
 windhawk.exe -exit [-wait]
 windhawk.exe -restart [-tray-only]
+windhawk.exe -safe-mode
 ```
