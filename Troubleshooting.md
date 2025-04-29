@@ -63,7 +63,4 @@ Some programs are incompatible with Windhawk or with code injection in general. 
 
 If the program isn't known to be incompatible with Windhawk, please report the incompatibility [here](https://github.com/ramensoftware/windhawk/issues).
 
-Programs that are known to be incompatible with Windhawk:
-
-* VirtualBox - see [Issue #25](https://github.com/ramensoftware/windhawk/issues/25).
-* Battlefield 2042 - see [Issue #169](https://github.com/ramensoftware/windhawk/issues/169).
+Programs that are known to be incompatible with Windhawk are excluded by default. For details, see [Injection targets and critical system processes](https://github.com/ramensoftware/windhawk/wiki/Injection-targets-and-critical-system-processes).
