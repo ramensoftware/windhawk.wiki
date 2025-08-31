@@ -158,3 +158,14 @@ The list is a combination of the paths below and the paths in the [critical syst
 %systemroot%\syswow64\werfault.exe
 %systemroot%\system32\winlogon.exe
 ```
+
+## Targeting selected processes and excluding the rest
+
+Windhawk allows excluding all processes but the ones you want to customize:
+
+* Open Windhawk.
+* Go to **Settings** \> **Advanced settings** \> **More advanced settings**.
+* Set `*` in the "Process exclusion list" to exclude all processes.
+* Add the selected processes to target in the "Process inclusion list".
+
+Note that this will cause mods to be injected with a slight delay, which may break some mods. Therefore, it's recommended to only use this option as a last resort when nothing else works, for example in a restricted environment with an antivirus.
