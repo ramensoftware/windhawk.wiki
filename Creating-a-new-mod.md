@@ -104,12 +104,14 @@ The link to the website of the mod author.
 // @include notepad.exe
 // @include program-1.*.exe
 // @include C:\programs\*.exe
-// @include C:\Windows\explorer.exe
+// @include %SystemRoot%\explorer.exe
 ```
 
 A list of executable file names/paths that the mod targets. For each process, the mod is loaded if the executable file path matches one of the `@include` entries and doesn't match any `@exclude` entry (see blow).
 
 A wildcard can be used, where the `*` symbol matches any sequence of characters and `?` matches any single character.
+
+Environment variables, such as `%SystemRoot%` and `%ProgramFiles%`, can be used. Note that `%ProgramFiles%` always refers to the native Program Files folder. `%ProgramFiles(X86)%` can be used to refer to the 32-bit Program Files folder (usually `C:\Program Files (x86)`).
 
 There can be any number of `@include` entries.
 
@@ -119,12 +121,14 @@ There can be any number of `@include` entries.
 // @exclude notepad.exe
 // @exclude program-1.*.exe
 // @exclude C:\programs\*.exe
-// @exclude C:\Windows\explorer.exe
+// @exclude %SystemRoot%\explorer.exe
 ```
 
 A list of executable file names/paths to be excluded from targeting. For each process, the mod is loaded if the executable file path matches one of the `@include` entries (see above) and doesn't match any `@exclude` entry.
 
 A wildcard can be used, where the `*` symbol matches any sequence of characters and `?` matches any single character.
+
+Environment variables, such as `%SystemRoot%` and `%ProgramFiles%`, can be used. Note that `%ProgramFiles%` always refers to the native Program Files folder. `%ProgramFiles(X86)%` can be used to refer to the 32-bit Program Files folder (usually `C:\Program Files (x86)`).
 
 There can be any number of `@exclude` entries.
 
