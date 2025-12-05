@@ -22,15 +22,17 @@ Metadata block example:
 
 ```
 // ==WindhawkMod==
-// @id           new-mod
-// @name         Your Awesome Mod
-// @description  The best mod ever that does great things
-// @version      0.1
-// @author       You
-// @github       https://github.com/nat
-// @twitter      https://twitter.com/jack
-// @homepage     https://your-personal-homepage.example.com/
-// @include      notepad.exe
+// @id              new-mod
+// @name            Your Awesome Mod
+// @description     The best mod ever that does great things
+// @version         0.1
+// @author          You
+// @github          https://github.com/nat
+// @twitter         https://twitter.com/jack
+// @homepage        https://your-personal-homepage.example.com/
+// @include         mspaint.exe
+// @compilerOptions -lcomdlg32
+// @license         MIT
 // ==/WindhawkMod==
 ```
 
@@ -97,6 +99,22 @@ The link to the Twitter profile of the mod author.
 ```
 
 The link to the website of the mod author.
+
+### @donateUrl
+
+```
+// @donateUrl https://your-personal-homepage.example.com/sponsor
+```
+
+The link to a web page where users can financially support or sponsor the mod author.
+
+### @license
+
+```
+// @license MIT
+```
+
+The type of license under which the mod is released, specifying the terms for use, modification, and distribution.
 
 ### @include
 
@@ -237,24 +255,24 @@ Settings example:
 - StringOption: Default string value
 - StringCombobox: option1
   $options:
-  - option1: First Option Description
-  - option2: Second Option Description
+    - option1: First Option Description
+    - option2: Second Option Description
   $options:uk-UA:
-  - option1: Опис першого варіанту
-  - option2: Опис другого варіанту
+    - option1: Опис першого варіанту
+    - option2: Опис другого варіанту
 - NestedOptions:
-  - NumberNestedOption: 2345
-  - StringNestedOption: Nested option text
+    - NumberNestedOption: 2345
+    - StringNestedOption: Nested option text
 - ArrayOfNumbers: [1, 2, 3]
 - ArrayOfStrings: [a, b, c]
 - ArrayOfStringComboboxes: [a, b, c]
   $options:
-  - a: First Option Description
-  - b: Second Option Description
-  - c: Third Option Description
+    - a: First Option Description
+    - b: Second Option Description
+    - c: Third Option Description
 - ArrayOfNestedOptions:
-  - - NumberNestedOptionInArray: 3456
-    - StringNestedOptionInArray: Nested option in array text
+    - - NumberNestedOptionInArray: 3456
+      - StringNestedOptionInArray: Nested option in array text
 */
 // ==/WindhawkModSettings==
 ```
@@ -691,4 +709,4 @@ The mod version. Example: `L"1.0"`
 
 ## Compilation
 
-As of version 1.6, Windhawk uses Clang 20 ([mingw-w64 toolchain](https://github.com/mstorsjo/llvm-mingw)) and compiles the mods in C++23 mode. The full command line parameters can be seen in editing mode by clicking Ctrl+P and selecting `compile_flags.txt`.
+As of version 1.7, Windhawk uses Clang 20 ([mingw-w64 toolchain](https://github.com/mstorsjo/llvm-mingw)) and compiles the mods in C++23 mode. The full command line parameters can be seen in editing mode by clicking Ctrl+P and selecting `compile_flags.txt`.
