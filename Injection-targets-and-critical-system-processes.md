@@ -56,7 +56,7 @@ Currently, the most promising approach is to develop a **kernel driver**, which 
 
 ## The predefined lists of excluded processes
 
-Windhawk v1.6 has the following predefined lists of excluded processes.
+Windhawk v1.7 has the following predefined lists of excluded processes.
 
 ### Critical system processes
 
@@ -126,6 +126,8 @@ Each entry in this list which starts with `?:\Program Files\` also has a corresp
 ?:\Program Files\Electronic Arts\*
 ?:\Program Files\Epic Games\*
 ?:\Program Files\GOG Galaxy\*
+?:\Program Files\Google\Play Games\*
+?:\Program Files\Google\Play Games Services\*
 ?:\Program Files\Grinding Gear Games\*
 ?:\Program Files\Microsoft Games\*
 ?:\Program Files\Origin Games\*
