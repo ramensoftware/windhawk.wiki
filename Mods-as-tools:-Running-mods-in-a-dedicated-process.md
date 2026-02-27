@@ -57,7 +57,7 @@ void WINAPI EntryPoint_Hook() {
 }
 
 BOOL Wh_ModInit() {
-    bool isService = false;
+    bool isExcluded = false;
     bool isToolModProcess = false;
     bool isCurrentToolModProcess = false;
     int argc;
@@ -67,10 +67,28 @@ BOOL Wh_ModInit() {
         return FALSE;
     }
 
-    for (int i = 1; i < argc; i++) {
-        if (wcscmp(argv[i], L"-service") == 0) {
-            isService = true;
-            break;
+    const PCWSTR excludeFlags[] = {
+        L"-service",
+        L"-service-start",
+        L"-service-stop",
+        L"-run-ui",
+        L"-run-ui-as-admin",
+        L"-run-ui-in-safe-mode",
+        L"-service-start-and-run-ui",
+        L"-check-for-updates",
+        L"-new-updates-found",
+        L"-app-settings-changed",
+        L"-exit",
+        L"-restart",
+        L"-restart-bg",
+    };
+
+    for (int i = 1; !isExcluded && i < argc; i++) {
+        for (const auto& flag : excludeFlags) {
+            if (wcscmp(argv[i], flag) == 0) {
+                isExcluded = true;
+                break;
+            }
         }
     }
 
@@ -86,7 +104,7 @@ BOOL Wh_ModInit() {
 
     LocalFree(argv);
 
-    if (isService) {
+    if (isExcluded) {
         return FALSE;
     }
 
