@@ -24,7 +24,7 @@ As the pull request author, you drive the process by posting comments with the f
 ## The flow
 
 1. Open the pull request. It gets the **waiting-for-author** label.
-2. Comment `/ai-review` and wait for the review to be posted. The pull request is labeled **waiting-for-ai-review** while the review is being prepared, and goes back to **waiting-for-author** once it's posted.
+2. Comment `/ai-review` and wait for the review to be posted. The pull request is labeled **waiting-for-ai-review** while the review is being prepared, and goes back to **waiting-for-author** once it's posted. Note that it may take a long time (20-30 minutes or more) for the review to be posted.
 3. If the review has findings, push the fixes, then comment `/ai-review` again to get a review of the updated code.
 4. Repeat step 3 until you're satisfied with the state of the pull request.
 5. Comment `/ready-for-reviewer`. The pull request is labeled **waiting-for-reviewer** and enters the queue for a human review.
