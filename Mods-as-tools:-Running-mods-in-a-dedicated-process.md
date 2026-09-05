@@ -19,7 +19,9 @@ All of these mods could be separate tools - they don't use and don't need Windha
 
 ## The Solution
 
-Currently, Windhawk doesn't have built-in functionality for running mods as standalone tools. However, there is a code snippet that can be added to a mod to make it run as part of a separate `windhawk.exe` process instead of being injected into `explorer.exe`.
+Windhawk 1.7.3, the current release, doesn't have built-in functionality for running mods as standalone tools. However, there is a code snippet that can be added to a mod to make it run as part of a separate `windhawk.exe` process instead of being injected into `explorer.exe`.
+
+This is the way to write a tool mod today. Windhawk 2.0, currently in alpha, has the functionality built in and keeps mods written this way working - see [Windhawk 2.0 (alpha)](#windhawk-20-alpha) below.
 
 ### How to Implement
 
@@ -223,11 +225,115 @@ void Wh_ModUninit() {
 4. A mutex prevents multiple instances of the same tool mod from running
 5. The tool process runs independently, isolating any potential issues from affecting the shell
 
+Keeping the tool process alive is the mod's own job: the entry point of the new process is hooked and its main thread ends there, so create a thread, a window or a message loop in `WhTool_ModInit` and shut it down in `WhTool_ModUninit`.
+
 **Note:** In some cases, the target can be changed from `windhawk.exe` to `explorer.exe` or another process, in case running in a specific process is required, for example for special capabilities.
 
-## Future Plans
+## Windhawk 2.0 (alpha)
 
-In the future, such functionality might become part of Windhawk itself, providing a cleaner first-class solution for "tool mods" that don't require injection capabilities.
+Windhawk 2.0 makes this a first-class feature: it recognizes a tool mod and launches a process for it itself, and it ships a header which replaces the snippet above.
+
+**2.0 is still in alpha.** The sections below are for testing it. A mod meant for the current release should keep using the snippet above, which 2.0 goes on supporting.
+
+<details>
+<summary><b>Mods written for 1.7.3, running on 2.0 alpha</b> (click to expand)</summary>
+
+*Windhawk 2.0 alpha 4.*
+
+A mod which pastes the snippet above and targets `windhawk.exe` is recognized as a tool mod and Windhawk launches its process for it. No source change is needed, but the behavior differs in a few ways:
+
+- The process is a dedicated **`windhawk-mod.exe`** host shipped beside `windhawk.exe`, not another `windhawk.exe`.
+- Only the hosted mod and mods which take **every** process (a lone `*` among their include patterns) are loaded in the host. The same now applies to a mod which launches its own process, such as a second `explorer.exe`: Windhawk goes by the `-tool-mod` flag on the command line, so that process is a host too, and other `explorer.exe` mods no longer load in it.
+
+</details>
+
+<details>
+<summary><b>The windhawk_tool_mod.h header</b> (click to expand)</summary>
+
+*Windhawk 2.0 alpha 1.* The header ships with the compiler, so a mod which includes it doesn't compile on 1.7.3.
+
+Instead of pasting the snippet:
+
+1. **Include the header**: `#include <windhawk_tool_mod.h>`
+2. **Rename your callbacks** to the `WhTool_*` equivalents, as above
+3. **Target `windhawk.exe`** in `@include`
+
+```cpp
+// ==WindhawkMod==
+// @id           my-tool-mod
+// @name         My Tool Mod
+// @description  Runs in a dedicated process
+// @version      1.0
+// @include      windhawk.exe
+// ==/WindhawkMod==
+
+#include <windhawk_tool_mod.h>
+
+HANDLE g_thread;
+
+BOOL WhTool_ModInit() {
+    Wh_Log(L">");
+    g_thread = CreateThread(nullptr, 0, ThreadProc, nullptr, 0, nullptr);
+    return !!g_thread;
+}
+
+void WhTool_ModSettingsChanged() {
+    Wh_Log(L">");
+}
+
+void WhTool_ModUninit() {
+    Wh_Log(L">");
+    // Stop the thread and wait for it.
+}
+```
+
+**Callbacks**
+
+| Callback | Runs |
+| --- | --- |
+| `BOOL WhTool_ModInit()` | When the mod is loaded in its process. Returning `FALSE` ends the process. |
+| `void WhTool_ModSettingsChanged()` | When the mod's settings change. |
+| `void WhTool_ModUninit()` | When the mod is unloaded. The process exits right after. |
+| `void WhTool_ModEntryPoint()` | On the process's main thread, in place of the program's own entry point. |
+
+Each callback is optional - define only the ones you need.
+
+Keeping the process alive is still the mod's job, as with the snippet. `WhTool_ModEntryPoint` is the extra option the header adds: a message loop can run there, on the process's main thread.
+
+</details>
+
+<details>
+<summary><b>Host processes and privilege levels</b> (click to expand)</summary>
+
+*Windhawk 2.0 alpha 4.*
+
+Windhawk ships three host executables beside `windhawk.exe`. They differ only in the privileges Windhawk launches them with, and a mod picks one by naming it in its include patterns:
+
+| Include pattern | Host process | Runs as |
+| --- | --- | --- |
+| `windhawk.exe` | `windhawk-mod.exe` | The desktop user |
+| `windhawk-mod.exe` | `windhawk-mod.exe` | The desktop user |
+| `windhawk-mod-uiaccess.exe` | `windhawk-mod-uiaccess.exe` | The desktop user, with UIAccess |
+| `windhawk-mod-elevated.exe` | `windhawk-mod-elevated.exe` | Elevated |
+
+[UIAccess](https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-securityoverview) lets the mod drive and observe windows of processes at a higher integrity level, which is what an accessibility tool needs, without the mod running elevated.
+
+**Being recognized as a tool mod**
+
+- The include entry has to name the executable outright: no path, no wildcards. An `@include *` is not a request for a host.
+
+**Picking a level**
+
+A mod may name several hosts, and gets the highest level the install can provide, falling to the next one it names when a launch fails. Naming `windhawk-mod-elevated.exe` together with `windhawk-mod.exe` asks for elevation and settles for a normal host where elevation isn't available.
+
+What's available depends on the install:
+
+- With the service (a regular install), the normal and UIAccess levels are always available. The elevated level needs a user who can elevate, so a standard user doesn't get one.
+- In portable mode, the daemon provides the normal level always, and the UIAccess and elevated levels only if the daemon itself runs elevated.
+
+A mod which names only levels the install can't provide gets no host, and the reason is written to the Windhawk log.
+
+</details>
 
 ## References
 
