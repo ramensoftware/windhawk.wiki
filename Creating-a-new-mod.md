@@ -231,7 +231,7 @@ A mod may define settings that the mod users will be able to configure. The sett
 
 Each setting is defined by a name and a default value. The default value is set when the mod is installed, and can be changed later by the user.
 
-Possible setting types are: boolean, number, string, array of numbers, array of strings.
+Possible setting types are: boolean, number, string, array of numbers, array of strings. Numbers must be integers; see [`$float`](#float) below for decimal values in Windhawk 2.0.
 
 Options can be nested as can be seen in the example below.
 
@@ -239,6 +239,8 @@ In addition to the setting name and default value, several metadata values can b
 * `$name`: The name of the option.
 * `$description`: A short description of the option.
 * `$options`: Possible values for a string option, displayed to the user in a combobox.
+
+Windhawk 2.0 adds more annotations, see [Settings annotations added in Windhawk 2.0](#settings-annotations-added-in-windhawk-20) below.
 
 The metadata values can be localized for multiple languages.
 
@@ -276,6 +278,269 @@ Settings example:
 */
 // ==/WindhawkModSettings==
 ```
+
+### Settings annotations added in Windhawk 2.0
+
+*Windhawk 2.0 alpha 6.* Everything in this section is new in Windhawk 2.0. Windhawk 1.7.3, the current release, accepts only `$name`, `$description` and `$options` in a settings block: any other `$` key fails validation ("is not an allowed property"), and a mod whose settings block doesn't validate doesn't install. A mod that uses the annotations below as written therefore runs on Windhawk 2.0 only. To use them in a mod that must also install on 1.7.3, see [Settings compatibility with Windhawk 1.7.3](#settings-compatibility-with-windhawk-173).
+
+| Annotation | Applies to | What it does |
+| --- | --- | --- |
+| [`$format`](#format) | A string setting, or a number setting with a range | Draws a color picker, a file or folder browse button, a font picker, a hotkey box, or a slider |
+| [`$float`](#float) | A number setting | Allows a decimal value |
+| [`$min` / `$max`](#min-and-max) | A number setting | Limits the value to a range in the settings editor |
+| [`$dynamicSelect`](#dynamicselect) | A string setting | A combobox whose options the mod provides at runtime |
+| [`$showIf` / `$hideIf`](#showif-and-hideif) | Any setting | Hides a setting while another setting holds a value under which it's ignored |
+
+Unlike `$name`, `$description` and `$options`, none of the new annotations can be localized. All of them are hints for the settings editor: the mod reads its settings with `Wh_GetIntSetting` and `Wh_GetStringSetting` exactly as before, and nothing rejects a stored value that doesn't match an annotation.
+
+#### `$format`
+
+A display hint for a string setting, or, with `slider`, for a number setting with a range. The value is stored as before either way; the annotation only picks the control that the settings editor draws.
+
+```
+- AccentColor: "3399FF"
+  $name: Accent color
+  $format: colorRgb
+- OverlayColor: "80FFFFFF"
+  $name: Overlay color
+  $format: colorArgb
+- SoundFile: ""
+  $name: Sound file
+  $format: filePath
+- ToggleHotkey: "ctrl+alt+84"
+  $name: Toggle hotkey
+  $format: hotkey
+- IconSize: 24
+  $name: Icon size
+  $min: 16
+  $max: 64
+  $format: slider
+```
+
+| `$format` | Stored value | Control |
+| --- | --- | --- |
+| `colorRgb` | `RRGGBB`, six hex digits without `#`, e.g. `3399FF` | Color picker, with the hex text beside it |
+| `colorArgb` | `AARRGGBB`, eight hex digits, alpha first, without `#`, e.g. `80FFFFFF` | Color picker with alpha, with the hex text beside it |
+| `filePath` | An absolute file path | Text field with a Browse button that opens a file dialog |
+| `folderPath` | An absolute folder path | Text field with a Browse button that opens a folder dialog |
+| `fontFamily` | A font family name, e.g. `Segoe UI` | Text field with completion over the installed fonts |
+| `hotkey` | A keyboard shortcut, e.g. `ctrl+alt+84` (see below) | A badge showing the shortcut, which records the next shortcut pressed when clicked |
+| `slider` | A number with [`$min` and `$max`](#min-and-max), stored as it would be without the format | A slider over the range, with the number field beside it |
+
+Notes:
+
+* The color picker writes uppercase hex without `#`. It reads leniently (either case, with or without a leading `#`), so a value the user hasn't touched keeps rendering, but a mod which currently expects a leading `#` must accept the bare form before adopting a color format. A value the picker can't parse (e.g. an empty string or a keyword) is left as it is and shown as raw text, so a mod that accepts a keyword alongside a hex color keeps working.
+* `filePath` and `folderPath` don't check that the path exists and don't restrict the extension. The user can also type into the field.
+* `fontFamily` allows free text, so a font that isn't installed can still be typed in. The mod receives whatever text was stored.
+* `$format` applies to a string array as well, in which case each element gets the control.
+* `slider` is the one format for a number setting. It draws only when the setting declares both `$min` and `$max`, with `$min` below `$max`; a number with one bound or none, or with `$min` equal to `$max`, gets the plain number control as if the format weren't there. It works on an integer or a `$float`, and on an array of either, with a slider per element. An integer slider moves in steps of 1; a `$float` slider in steps of the largest power of ten that gives the range at least a hundred positions (`0.01` over `0..1`, `0.1` over `0..10`). The number field beside the slider takes any value in the range, so a value between steps can be typed.
+* A `$format` value the settings editor doesn't know is drawn as a plain text field, so a mod may use a format that a newer Windhawk adds without failing on an older one.
+
+The `hotkey` format stores the shortcut as `[ctrl+][alt+][shift+][win+]<vk>`: the held modifiers, lowercase, in that order, joined with `+`, followed by the Windows virtual-key code of the key as a decimal number. `ctrl+alt+84` is Ctrl+Alt+T, `shift+121` is Shift+F10, `115` is F4 on its own, and an empty string means no hotkey. The number is the `VK_*` constant, i.e. the value which `RegisterHotKey` and `GetAsyncKeyState` take: a letter is its uppercase ASCII code (`A` = 65), a digit its ASCII code (`0` = 48), `VK_F1` = 112, `VK_ESCAPE` = 27, and so on. Since a code names a key rather than a character, the value means the same thing on every keyboard layout. The editor shows the key by name (`T`, `F5`) and stores the number. Parsing it in the mod takes a few lines:
+
+```
+PCWSTR text = Wh_GetStringSetting(L"ToggleHotkey");
+UINT modifiers = 0;
+if (wcsstr(text, L"ctrl+")) modifiers |= MOD_CONTROL;
+if (wcsstr(text, L"alt+")) modifiers |= MOD_ALT;
+if (wcsstr(text, L"shift+")) modifiers |= MOD_SHIFT;
+if (wcsstr(text, L"win+")) modifiers |= MOD_WIN;
+PCWSTR vkText = wcsrchr(text, L'+');
+UINT vk = _wtoi(vkText ? vkText + 1 : text);
+Wh_FreeStringSetting(text);
+if (vk != 0) {
+    RegisterHotKey(nullptr, 1, modifiers | MOD_NOREPEAT, vk);
+}
+```
+
+A mod which previously took a hotkey as free text (e.g. `Ctrl+Alt+T`) and switches to `$format: hotkey` changes the spelling its users have stored: the snippet above reads `vk == 0` from the old text, and the editor shows it as raw text until the next capture replaces it. Keep the old parser as a fallback for a while, or use a new setting name.
+
+#### `$float`
+
+Allows a decimal number. Without it, a number setting must be an integer.
+
+```
+- Opacity: 0.85
+  $name: Opacity
+  $float: true
+- Weights: [0.25, 0.5, 1]
+  $name: Weights
+  $float: true
+```
+
+Applies to a number or an array of numbers. The value is stored as a string, in the shortest decimal form that represents it (`1.0` and `"1.0"` are stored as `1`, `1e3` as `1000`), and the settings editor draws a number control that accepts decimals. The mod reads it as a string and converts:
+
+```
+PCWSTR opacityStr = Wh_GetStringSetting(L"Opacity");
+double opacity = wcstod(opacityStr, nullptr);
+Wh_FreeStringSetting(opacityStr);
+```
+
+The default may also be written as a string holding a number (`Opacity: "0.85"`), which is the form to use together with the `#!` marker (see below). An existing integer setting can adopt `$float` without migration: a stored integer is returned as its decimal text by `Wh_GetStringSetting`, so `wcstod` sees `1` where a `1` was stored.
+
+#### `$min` and `$max`
+
+Limit a number setting to a range in the settings editor. Either one may be used alone, or both together. They apply to a number or an array of numbers, with or without `$float`, and the default must lie within the range.
+
+```
+- Rating: 3
+  $name: Rating
+  $min: 1
+  $max: 5
+- Opacity: 0.85
+  $name: Opacity
+  $float: true
+  $min: 0
+  $max: 1
+  $format: slider
+- Retries: 3
+  $name: Retries
+  $min: 0
+```
+
+The range is enforced by the settings editor, not by the storage: a value which is already stored outside the range, e.g. one written by an earlier mod version with a wider range, is shown and marked in the editor but still returned to the mod as it is. A mod that can't tolerate such a value clamps it after reading it.
+
+A setting with both bounds may add `$format: slider` to be drawn as a slider over the range, with the number field beside it, which suits a value the user picks by position (an opacity, a percentage) better than one they think of in digits (a width in pixels). See [`$format`](#format).
+
+#### `$dynamicSelect`
+
+A combobox whose options the mod provides at runtime, for things like audio devices, monitors or installed fonts. Applies to a string setting or an array of strings.
+
+```
+- OutputDevice: ""
+  $name: Output device
+  $dynamicSelect: true
+- Monitor: primary
+  $name: Monitor
+  $options:
+    - primary: Primary monitor
+  $dynamicSelect: true
+```
+
+The mod provides the options by writing one string value per option to its local storage with `Wh_SetStringValue`, using a reserved name pattern, where the stored string is the label:
+
+```
+::wh_select_option::<setting path>::<option value>
+```
+
+```
+Wh_SetStringValue(L"::wh_select_option::OutputDevice::{0.0.0.00000000}.{a1b2c3d4-...}",
+                  L"Speakers (Realtek High Definition Audio)");
+```
+
+* `<setting path>` is the setting's name; for a nested setting it's the names joined with `.`, e.g. `Audio.OutputDevice`. For a setting inside an array of nested settings the index is omitted, e.g. `Rules.Device`, and every element of the array offers the same options; likewise, an array of strings uses the array's name, and every element offers the same options.
+* `<option value>` is what gets stored in the setting when the option is selected (like the key of a `$options` entry). It may be empty and may contain `::`. It must not contain `=` or a line break and must not end with whitespace: in portable mode the name is an INI key, and `Wh_SetStringValue` fails for such names there while the registry accepts them, so trim what a device enumeration returns before using it.
+* The label may not contain a line break. An empty label removes the option, as does `Wh_DeleteValue` on the name.
+* The mod can write the options whenever it likes, e.g. in `Wh_ModInit` or on a device change notification. The settings editor reads them when the settings are shown and again each time the combobox is opened, so a device plugged in while the settings are open appears on the next click.
+* `$options` may be combined with `$dynamicSelect`: the static options come first, the runtime ones follow, and a runtime option whose value matches a static one replaces its label (e.g. a "Default" entry which is relabeled at runtime with the device it resolves to).
+* The currently stored value is always offered, even when no option names it, so an unplugged device keeps its selection and the user can see what it was.
+
+The options live in the mod's local storage, not in its settings, so saving settings doesn't clear them, and they don't appear as settings.
+
+#### `$showIf` and `$hideIf`
+
+Hide a setting from the settings editor while another setting holds a value under which the mod ignores it, e.g. the settings of a feature while the feature is disabled.
+
+```
+- UseAbsoluteSize: false
+  $name: Use absolute sizing
+- Size: 150
+  $name: Thumbnail size (percentage)
+  $showIf: {UseAbsoluteSize: false}
+- MinWidth: 180
+  $name: Minimum width (pixels)
+  $showIf: {UseAbsoluteSize: true}
+- SoundMode: none
+  $name: Sound
+  $options:
+    - none: No sound
+    - systemDefault: System default sound
+    - custom: Custom WAV file
+- SoundFile: ""
+  $name: Custom sound file
+  $format: filePath
+  $showIf: {SoundMode: custom}
+- Mode: labels
+  $name: Mode
+  $options:
+    - labels: Show labels
+    - noLabels: Hide labels
+    - combined: Combine buttons
+- ExcludedPrograms: [""]
+  $name: Excluded programs
+  $showIf: {Mode: [labels, noLabels]}
+- HorizontalAlignment: same
+  $name: Horizontal alignment
+  $options:
+    - same: Same as Notification Center
+    - left: Left
+    - right: Right
+- HorizontalShift: 0
+  $name: Horizontal shift
+  $hideIf: {HorizontalAlignment: same}
+```
+
+* Each key of the map names another setting, and its value is a literal of that setting's type (`true`/`false`, an integer or a string), or a list of literals meaning "any of these". Several keys in one map must all hold. `$showIf` and `$hideIf` may both appear on one setting, which is then shown when every `$showIf` entry holds and no `$hideIf` entry does.
+* Either annotation may be placed on any setting, including a nested group or an array.
+* The named setting must be a single boolean, integer or string, not an array, a nested group or a `$float` number. If it has `$options`, each string must be one of the declared option values (a typo is a validation error rather than a setting hidden forever), unless it also has `$dynamicSelect`, whose values are only known at runtime.
+* A name is looked up first among the setting's own siblings (the settings of the same nested group, or of the same element in an array of nested settings), then in the enclosing groups outward to the top level. A dotted name such as `Rendering.UseVisualStyles` descends into a nested group from wherever the first part is found. A setting can't name itself, and a group can't name a setting inside it.
+* Inside an array of nested settings, a setting can name its element's siblings, and each element is evaluated against its own values. A setting outside the array can't name one inside it.
+
+The settings editor evaluates the conditions against the values as they are being edited, before they're saved, so turning a switch on reveals its settings at once. A hidden setting is removed from the form, not disabled, and a setting whose named setting is itself hidden is hidden too. The YAML editing mode lists every setting regardless.
+
+The annotation is only a hint for the editor. A hidden setting keeps its stored value, and the mod receives it as before, so the mod must actually ignore the setting under the declared condition: the user can no longer see the field, and a value typed earlier is still there.
+
+### Settings compatibility with Windhawk 1.7.3
+
+Written as above, the annotations make a mod Windhawk 2.0 only: Windhawk 1.7.3 fails to validate the settings block and refuses to install the mod. To use them in a mod that must also install on Windhawk 1.7.3, write each annotation on a line that begins with `#! ` (a `#`, a `!` and one space):
+
+```
+// ==WindhawkModSettings==
+/*
+- AccentColor: "3399FF"
+  $name: Accent color
+  #! $format: colorRgb
+- Opacity: "0.85"
+  $name: Opacity
+  #! $float: true
+  #! $min: 0
+  #! $max: 1
+- Monitor: primary
+  $name: Monitor
+  #! $options:
+  #! - primary: Primary monitor
+  #! - secondary: Secondary monitor
+  #! $dynamicSelect: true
+- FadeEnabled: true
+  $name: Fade
+- FadeDelay: 100
+  $name: Fade delay
+  #! $showIf:
+  #!   FadeEnabled: true
+*/
+// ==/WindhawkModSettings==
+```
+
+Windhawk 1.7.3 (and any YAML tool) reads such a line as a comment, so the block validates there and the mod installs with the plain controls. Windhawk 2.0 reads the line with the three marker characters removed, so it gets the full annotations. A mod written this way needs no minimum Windhawk version.
+
+The rules:
+
+* The marker works per line. What follows it is ordinary YAML, at the column the `#` held, so an annotation is written where it would be without the marker, with the marker in front of it. An annotation spanning several lines is marked on every line.
+* `#!` must be followed by exactly one space. `#!$format` is an error, so a typo in the marker fails loudly instead of silently staying a comment. A regular comment, `# $format`, with a space after the `#`, stays a comment.
+* Only annotations that 1.7.3 rejects may be marked: `$format`, `$float`, `$dynamicSelect`, `$min`, `$max`, `$showIf` and `$hideIf`. Marking `$name`, `$description` or a setting itself is an error.
+* `$options` may be marked only next to `$dynamicSelect: true`, and then with all of its localized variants marked together. This makes the setting a free text field on 1.7.3, where any value can be typed, instead of a combobox pinned to the few declared values. Leaving `$options` unmarked is fine too, 1.7.3 then shows a combobox with the static options.
+* Once a block has a marker anywhere, every annotation from the list above in that block must be marked. Windhawk 2.0 reads such a block a second time the way 1.7.3 does, and reports a bare annotation ("is not an allowed property for Windhawk 1.7.3; mark it, or mark nothing in this block"), so a marked block can't break on 1.7.3 by mistake.
+* With the marker, a `$float` default must be a string (`Opacity: "0.85"`) or an integer (`Scale: 1`). A decimal literal (`Opacity: 0.85`) is rejected in a marked block, since 1.7.3 would store it truncated to an integer. With a string default, 1.7.3 shows a text field and stores the text, which the mod reads with `wcstod` as on Windhawk 2.0. With an integer default, 1.7.3 shows an integer field, and its users are limited to whole numbers.
+
+What Windhawk 1.7.3 shows for a marked annotation, and what the mod has to do about it:
+
+| Annotation | On Windhawk 1.7.3 | In the mod |
+| --- | --- | --- |
+| `$format` | A plain text field, storing the same text; for `slider`, a plain number field | Nothing |
+| `$float` | A text field (string default) or an integer field (integer default) | Nothing, `Wh_GetStringSetting` and `wcstod` work on both |
+| `$dynamicSelect` | A combobox with the static `$options`, or a text field if `$options` is marked too | Nothing, the `::wh_select_option::` values are written to the local storage and simply aren't read |
+| `$min` / `$max` | No limits | Clamp the value after reading it |
+| `$showIf` / `$hideIf` | Every setting is shown | Ignore the setting under the condition, which the mod does anyway |
 
 ## Callback functions
 
