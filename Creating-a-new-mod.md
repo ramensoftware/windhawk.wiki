@@ -298,10 +298,10 @@ Unlike `$name`, `$description` and `$options`, none of the new annotations can b
 A display hint for a string setting, or, with `slider`, for a number setting with a range. The value is stored as before either way; the annotation only picks the control that the settings editor draws.
 
 ```
-- AccentColor: "3399FF"
+- AccentColor: "#3399FF"
   $name: Accent color
   $format: colorRgb
-- OverlayColor: "80FFFFFF"
+- OverlayColor: "#80FFFFFF"
   $name: Overlay color
   $format: colorArgb
 - SoundFile: ""
@@ -319,8 +319,8 @@ A display hint for a string setting, or, with `slider`, for a number setting wit
 
 | `$format` | Stored value | Control |
 | --- | --- | --- |
-| `colorRgb` | `RRGGBB`, six hex digits without `#`, e.g. `3399FF` | Color picker, with the hex text beside it |
-| `colorArgb` | `AARRGGBB`, eight hex digits, alpha first, without `#`, e.g. `80FFFFFF` | Color picker with alpha, with the hex text beside it |
+| `colorRgb` | `#RRGGBB`, `#` and six hex digits, e.g. `#3399FF` | Color picker, with the hex text beside it |
+| `colorArgb` | `#AARRGGBB`, `#` and eight hex digits, alpha first, e.g. `#80FFFFFF` | Color picker with alpha, with the hex text beside it |
 | `filePath` | An absolute file path | Text field with a Browse button that opens a file dialog |
 | `folderPath` | An absolute folder path | Text field with a Browse button that opens a folder dialog |
 | `fontFamily` | A font family name, e.g. `Segoe UI` | Text field with completion over the installed fonts |
@@ -329,7 +329,7 @@ A display hint for a string setting, or, with `slider`, for a number setting wit
 
 Notes:
 
-* The color picker writes uppercase hex without `#`. It reads leniently (either case, with or without a leading `#`), so a value the user hasn't touched keeps rendering, but a mod which currently expects a leading `#` must accept the bare form before adopting a color format. A value the picker can't parse (e.g. an empty string or a keyword) is left as it is and shown as raw text, so a mod that accepts a keyword alongside a hex color keeps working.
+* The color picker writes uppercase hex with a leading `#`. It reads leniently (either case, with or without the `#`), so a value the user hasn't touched keeps rendering, but a mod which currently expects bare hex must accept the leading `#` before adopting a color format. Quote a color default in the settings block (`"#3399FF"`): unquoted, the `#` starts a YAML comment. A value the picker can't parse (e.g. an empty string or a keyword) is left as it is and shown as raw text, so a mod that accepts a keyword alongside a hex color keeps working.
 * `filePath` and `folderPath` don't check that the path exists and don't restrict the extension. The user can also type into the field.
 * `fontFamily` allows free text, so a font that isn't installed can still be typed in. The mod receives whatever text was stored.
 * `$format` applies to a string array as well, in which case each element gets the control.
@@ -417,25 +417,73 @@ A combobox whose options the mod provides at runtime, for things like audio devi
   $dynamicSelect: true
 ```
 
-The mod provides the options by writing one string value per option to its local storage with `Wh_SetStringValue`, using a reserved name pattern, where the stored string is the label:
+The mod provides the options at runtime with [`Wh_SetDynamicSelectOption`](#wh_setdynamicselectoption), [`Wh_DeleteDynamicSelectOption`](#wh_deletedynamicselectoption) and [`Wh_ClearDynamicSelectOptions`](#wh_cleardynamicselectoptions):
 
 ```
-::wh_select_option::<setting path>::<option value>
+Wh_ClearDynamicSelectOptions(L"OutputDevice");
+Wh_SetDynamicSelectOption(L"OutputDevice", L"{0.0.0.00000000}.{a1b2c3d4-...}",
+                          L"Speakers (Realtek High Definition Audio)");
 ```
 
-```
-Wh_SetStringValue(L"::wh_select_option::OutputDevice::{0.0.0.00000000}.{a1b2c3d4-...}",
-                  L"Speakers (Realtek High Definition Audio)");
-```
-
-* `<setting path>` is the setting's name; for a nested setting it's the names joined with `.`, e.g. `Audio.OutputDevice`. For a setting inside an array of nested settings the index is omitted, e.g. `Rules.Device`, and every element of the array offers the same options; likewise, an array of strings uses the array's name, and every element offers the same options.
-* `<option value>` is what gets stored in the setting when the option is selected (like the key of a `$options` entry). It may be empty and may contain `::`. It must not contain `=` or a line break and must not end with whitespace: in portable mode the name is an INI key, and `Wh_SetStringValue` fails for such names there while the registry accepts them, so trim what a device enumeration returns before using it.
-* The label may not contain a line break. An empty label removes the option, as does `Wh_DeleteValue` on the name.
-* The mod can write the options whenever it likes, e.g. in `Wh_ModInit` or on a device change notification. The settings editor reads them when the settings are shown and again each time the combobox is opened, so a device plugged in while the settings are open appears on the next click.
+* The setting path is the setting's name; for a nested setting it's the names joined with `.`, e.g. `Audio.OutputDevice`. Array indices are omitted, e.g. `Rules.Device`, and every element of the array offers the same options.
+* The option value is what gets stored in the setting when the option is selected, like the key of a `$options` entry. The label is what the combobox shows.
+* Options are shown in the order they were added.
+* The mod can update the options at any time, e.g. in `Wh_ModInit` or on a device change notification. The settings editor reads them each time the combobox is opened.
 * `$options` may be combined with `$dynamicSelect`: the static options come first, the runtime ones follow, and a runtime option whose value matches a static one replaces its label (e.g. a "Default" entry which is relabeled at runtime with the device it resolves to).
 * The currently stored value is always offered, even when no option names it, so an unplugged device keeps its selection and the user can see what it was.
 
-The options live in the mod's local storage, not in its settings, so saving settings doesn't clear them, and they don't appear as settings.
+The options are kept in the mod's local storage, not in its settings, so saving settings doesn't clear them.
+
+<details>
+<summary><b>Pre-2.0 compatibility</b> (click to expand)</summary>
+
+`Wh_SetDynamicSelectOption`, `Wh_DeleteDynamicSelectOption` and `Wh_ClearDynamicSelectOptions` are declared in a header that ships with the Windhawk 2.0 compiler, so a mod which calls them doesn't compile on earlier versions, such as 1.7.3. Each option is a string value in the mod's local storage, named `::wh_select_option::<setting path>::<option value>` and holding the label, so a mod can write the options with `Wh_SetStringValue` and `Wh_DeleteValue`, which every version has. Define these functions in the mod and call them instead of the `Wh_` ones:
+
+```
+// Returns the local storage name of a `$dynamicSelect` option, allocated on the
+// process heap, or `NULL` on failure.
+PWSTR DynamicSelectOptionName(PCWSTR settingPath, PCWSTR value) {
+    static const WCHAR prefix[] = L"::wh_select_option::";
+    static const WCHAR separator[] = L"::";
+    size_t len = (ARRAYSIZE(prefix) - 1) + lstrlenW(settingPath) +
+                 (ARRAYSIZE(separator) - 1) + lstrlenW(value);
+    PWSTR name =
+        (PWSTR)HeapAlloc(GetProcessHeap(), 0, (len + 1) * sizeof(WCHAR));
+    if (name) {
+        lstrcpyW(name, prefix);
+        lstrcatW(name, settingPath);
+        lstrcatW(name, separator);
+        lstrcatW(name, value);
+    }
+    return name;
+}
+
+BOOL SetDynamicSelectOption(PCWSTR settingPath, PCWSTR value, PCWSTR label) {
+    PWSTR name = DynamicSelectOptionName(settingPath, value);
+    if (!name) {
+        return FALSE;
+    }
+    BOOL result = Wh_SetStringValue(name, label);
+    HeapFree(GetProcessHeap(), 0, name);
+    return result;
+}
+
+BOOL DeleteDynamicSelectOption(PCWSTR settingPath, PCWSTR value) {
+    PWSTR name = DynamicSelectOptionName(settingPath, value);
+    if (!name) {
+        return FALSE;
+    }
+    BOOL result = Wh_DeleteValue(name);
+    HeapFree(GetProcessHeap(), 0, name);
+    return result;
+}
+```
+
+On Windhawk 2.0 they work like the `Wh_` functions. On an earlier version the options are written but not shown, and the setting is drawn as described in [Settings compatibility with Windhawk 1.7.3](#settings-compatibility-with-windhawk-173).
+
+There's no counterpart for `Wh_ClearDynamicSelectOptions`, since local storage values can't be listed. To drop options that no longer apply, the mod deletes them one by one, so it has to remember which values it wrote, e.g. in another local storage value.
+
+</details>
 
 #### `$showIf` and `$hideIf`
 
@@ -480,13 +528,15 @@ Hide a setting from the settings editor while another setting holds a value unde
   $hideIf: {HorizontalAlignment: same}
 ```
 
-* Each key of the map names another setting, and its value is a literal of that setting's type (`true`/`false`, an integer or a string), or a list of literals meaning "any of these". Several keys in one map must all hold. `$showIf` and `$hideIf` may both appear on one setting, which is then shown when every `$showIf` entry holds and no `$hideIf` entry does.
+* Each key names another setting, with a value of that setting's type (`true`/`false`, an integer or a string) or a list of such values. The key matches if the named setting has that value, or any of the listed values.
+* A setting is shown only if all of its `$showIf` keys match and none of its `$hideIf` keys match. For example, `$hideIf: {UseAbsoluteSize: true, Mode: combined}` hides the setting if `UseAbsoluteSize` is `true` or if `Mode` is `combined`.
+* There's no "show if any key matches" or "hide only if all keys match". If the mod needs that, use a single `$options` setting with an option for each case instead of separate settings.
 * Either annotation may be placed on any setting, including a nested group or an array.
 * The named setting must be a single boolean, integer or string, not an array, a nested group or a `$float` number. If it has `$options`, each string must be one of the declared option values (a typo is a validation error rather than a setting hidden forever), unless it also has `$dynamicSelect`, whose values are only known at runtime.
 * A name is looked up first among the setting's own siblings (the settings of the same nested group, or of the same element in an array of nested settings), then in the enclosing groups outward to the top level. A dotted name such as `Rendering.UseVisualStyles` descends into a nested group from wherever the first part is found. A setting can't name itself, and a group can't name a setting inside it.
 * Inside an array of nested settings, a setting can name its element's siblings, and each element is evaluated against its own values. A setting outside the array can't name one inside it.
 
-The settings editor evaluates the conditions against the values as they are being edited, before they're saved, so turning a switch on reveals its settings at once. A hidden setting is removed from the form, not disabled, and a setting whose named setting is itself hidden is hidden too. The YAML editing mode lists every setting regardless.
+The settings editor evaluates the conditions against the values as they are being edited, before they're saved, so turning a switch on reveals its settings at once. A hidden setting is removed from the form, not disabled. A setting is also hidden while a setting named in its `$showIf` or `$hideIf` is hidden. The YAML editing mode lists every setting regardless.
 
 The annotation is only a hint for the editor. A hidden setting keeps its stored value, and the mod receives it as before, so the mod must actually ignore the setting under the declared condition: the user can no longer see the field, and a value typed earlier is still there.
 
@@ -497,7 +547,7 @@ Written as above, the annotations make a mod Windhawk 2.0 only: Windhawk 1.7.3 f
 ```
 // ==WindhawkModSettings==
 /*
-- AccentColor: "3399FF"
+- AccentColor: "#3399FF"
   $name: Accent color
   #! $format: colorRgb
 - Opacity: "0.85"
@@ -538,7 +588,7 @@ What Windhawk 1.7.3 shows for a marked annotation, and what the mod has to do ab
 | --- | --- | --- |
 | `$format` | A plain text field, storing the same text; for `slider`, a plain number field | Nothing |
 | `$float` | A text field (string default) or an integer field (integer default) | Nothing, `Wh_GetStringSetting` and `wcstod` work on both |
-| `$dynamicSelect` | A combobox with the static `$options`, or a text field if `$options` is marked too | Nothing, the `::wh_select_option::` values are written to the local storage and simply aren't read |
+| `$dynamicSelect` | A combobox with the static `$options`, or a text field if `$options` is marked too | Write the options with its own functions, see "Pre-2.0 compatibility" under [`$dynamicSelect`](#dynamicselect). The `Wh_` functions for the options require Windhawk 2.0. |
 | `$min` / `$max` | No limits | Clamp the value after reading it |
 | `$showIf` / `$hideIf` | Every setting is shown | Ignore the setting under the condition, which the mod does anyway |
 
@@ -772,6 +822,51 @@ void Wh_FreeStringSetting(PCWSTR string);
 Frees a string returned by `Wh_GetStringSetting`.
 
 * `string`: The string to free.
+
+### `Wh_SetDynamicSelectOption`
+
+```
+BOOL Wh_SetDynamicSelectOption(PCWSTR settingPath, PCWSTR value, PCWSTR label);
+```
+
+Adds or updates an option of a `$dynamicSelect` setting.
+
+* `settingPath`: The setting's declaration path: its key with any array
+subscripts removed, e.g. `L"outputDevice"`, `L"audio.device"`, or
+`L"rules.device"` for `rules[i].device`.
+* `value`: The value stored in the setting when the option is selected. Can be
+empty.
+* `label`: The text shown for the option.
+
+**Returns**: A boolean value indicating whether the function succeeded.
+
+### `Wh_DeleteDynamicSelectOption`
+
+```
+BOOL Wh_DeleteDynamicSelectOption(PCWSTR settingPath, PCWSTR value);
+```
+
+Removes an option of a `$dynamicSelect` setting.
+
+* `settingPath`: The setting's declaration path, as for
+`Wh_SetDynamicSelectOption`.
+* `value`: The value of the option to remove.
+
+**Returns**: A boolean value indicating whether the function succeeded. Removing
+an option that doesn't exist succeeds.
+
+### `Wh_ClearDynamicSelectOptions`
+
+```
+BOOL Wh_ClearDynamicSelectOptions(PCWSTR settingPath);
+```
+
+Removes all options of a `$dynamicSelect` setting.
+
+* `settingPath`: The setting's declaration path, as for
+`Wh_SetDynamicSelectOption`.
+
+**Returns**: A boolean value indicating whether the function succeeded.
 
 ### `Wh_SetFunctionHook`
 
