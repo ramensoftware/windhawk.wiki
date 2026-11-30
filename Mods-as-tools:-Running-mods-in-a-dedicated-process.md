@@ -289,16 +289,63 @@ void WhTool_ModUninit() {
 
 **Callbacks**
 
+Each callback is optional - define only the ones you need.
+
+These run in the mod's own process:
+
 | Callback | Runs |
 | --- | --- |
 | `BOOL WhTool_ModInit()` | When the mod is loaded in its process. Returning `FALSE` ends the process. |
-| `void WhTool_ModSettingsChanged()` | When the mod's settings change. |
+| `void WhTool_ModAfterInit()` | After `WhTool_ModInit`, once the hooks it set are applied. |
+| `void WhTool_ModBeforeUninit()` | When the mod is about to be unloaded, while its hooks are still applied. |
 | `void WhTool_ModUninit()` | When the mod is unloaded. The process exits right after. |
-| `void WhTool_ModEntryPoint()` | On the process's main thread, in place of the program's own entry point. |
+| `void WhTool_ModSettingsChanged()` | When the mod's settings change. |
+| `void WhTool_ModSettingsChanged(BOOL* bReload)` | The same, for a mod which needs a fresh start: setting `*bReload` to `TRUE` ends the process, and the one launched for the settings change starts with the new settings. |
+| `void WhTool_ModEntryPoint()` | On the process's main thread, in place of the program's own entry point. The process exits when it returns. |
 
-Each callback is optional - define only the ones you need.
+*Windhawk 2.0 beta 1:* `WhTool_ModAfterInit`, `WhTool_ModBeforeUninit`, the `bReload` overload, and hybrid tool mods.
 
 Keeping the process alive is still the mod's job, as with the snippet. `WhTool_ModEntryPoint` is the extra option the header adds: a message loop can run there, on the process's main thread.
+
+**Other processes the mod targets**
+
+A tool mod can target other programs too, such as `explorer.exe`. In those, it launches its dedicated process as a copy of that program, when it's loaded there and on each settings change. That's for a mod which has to run as that program.
+
+A *hybrid* tool mod runs code of its own in the other programs it targets. It defines `WH_TOOL_MOD_HYBRID` before including the header, and the `Wh_*` callbacks for those programs, as in any mod. In the mod's own process, the `WhTool_*` callbacks run instead.
+
+```cpp
+// ==WindhawkMod==
+// @id           my-hybrid-tool-mod
+// @name         My Hybrid Tool Mod
+// @description  Runs in a dedicated process and in explorer.exe
+// @version      1.0
+// @include      windhawk.exe
+// @include      explorer.exe
+// ==/WindhawkMod==
+
+#define WH_TOOL_MOD_HYBRID
+#include <windhawk_tool_mod.h>
+
+// The mod's own process.
+BOOL WhTool_ModInit() {
+    Wh_Log(L">");
+    return TRUE;
+}
+
+// explorer.exe.
+BOOL Wh_ModInit() {
+    Wh_Log(L">");
+    return TRUE;
+}
+
+void Wh_ModUninit() {
+    Wh_Log(L">");
+}
+```
+
+The other programs a hybrid tool mod targets launch nothing by themselves. To run the mod's process as a copy of one of them, call `WhTool_LaunchProcess()` from `Wh_ModAfterInit`, and from `Wh_ModSettingsChanged` to launch it again on a settings change. `WhTool_LaunchProcess` must not be run during `Wh_ModInit`, hooks aren't yet active at that point.
+
+A mod which targets `windhawk.exe` or a `windhawk-mod*.exe` host together with other programs must be a hybrid tool mod. Windhawk launches its process, and without the define, each of the other programs would launch one too.
 
 </details>
 
